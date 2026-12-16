@@ -10,7 +10,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
 | 11 | chore/kp-11-protecciones | 10 | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
-| 13 | chore/kp-13-rutas | 12 | Enrutar por evento en AGENTS y adaptadores aplicables, manifest en docs/engineering | Validar nombres, enlaces, perfiles, versiones, hashes, paridad y descubrimiento en sesión nueva sin PDF | Rutas rotas, restaurar manifest y entradas |
 | 14 | ci/kp-14-gates | 10 | Automatizar G1–G5 en .github y scripts | Probar identidad, nombres, formato, secretos, dependencias, revisión y artefacto inmutable con casos negativos | Falsos positivos, recuperar validadores |
 | 15 | test/kp-15-adopcion | 11,13,14 | Simular A01–A05 en repos temporales y documentar auditoría | 12 escenarios mínimos, perfiles A/B/C, fallo CI, squash seguro, hotfix, rollback, propagación, reinstalación, clon limpio e higiene semanal y métricas mensuales con responsable | Borrado indebido, aislar simulador |
 
