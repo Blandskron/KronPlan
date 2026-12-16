@@ -5,18 +5,11 @@ Cada fila KP indica una rama y una PR homónima a develop salvo la promoción. D
 Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentación comprobar enlaces y render. En gobierno simular aceptación y rechazo sin cambios destructivos. En toda UI adjuntar antes/después en ambos temas a 390 y 1440 px, comprobar sistema y persistencia sin destello, teclado, foco, WCAG 2.2 AA, zoom, textos largos, overflow, movimiento reducido, errores, modales y deshabilitados aplicables. Retirar CSS sustituido y revisar diferencias sin regenerar referencias a ciegas. En sala ejecutar e2e y verificar permisos y privacidad en dos sesiones. Revertir cada unidad por PR recuperando lo indicado.
 
 
-## Fase 0 · Investigación y línea base
-
-| KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
-|---|---|---|---|---|---|
-| 01 | docs/kp-01-contrato | — | Validar diagnóstico, matriz y plan en docs/KDS.md, DECISIONS y PLAN | Comparar npm y checkout, revisar 28 capturas, ADR y enlaces en PR | Deriva documental, corregir contrato |
-
 ## Fase 1 · Flujo y gobierno
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 10 | ci/kp-10-bases | 01 | Alinear AGENTS, CONTRIBUTING, plantilla PR y workflows | Probar ambos destinos, bloquear rutas inválidas y tags ajenos a main aun con versión válida | Release indebida, congelar tags y recuperar YAML |
-| 11 | chore/kp-11-protecciones | 10 | Preparar reglas en docs/engineering y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
+| 11 | chore/kp-11-protecciones | 10 | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
 | 12 | docs/kp-12-skills | 10 | Crear .agents/skills/blandskron-git-* y referencias locales | Doce SKILL.md autónomos con YAML, entradas, pasos, límites y salida para governance, bootstrap, workflow, branching, commits, pull-request, quality-gates, release, hotfix, rollback, hygiene y audit | Duplicación, retirar conjunto |
 | 13 | chore/kp-13-rutas | 12 | Enrutar por evento en AGENTS y adaptadores aplicables, manifest en docs/engineering | Validar nombres, enlaces, perfiles, versiones, hashes, paridad y descubrimiento en sesión nueva sin PDF | Rutas rotas, restaurar manifest y entradas |
 | 14 | ci/kp-14-gates | 10 | Automatizar G1–G5 en .github y scripts | Probar identidad, nombres, formato, secretos, dependencias, revisión y artefacto inmutable con casos negativos | Falsos positivos, recuperar validadores |
