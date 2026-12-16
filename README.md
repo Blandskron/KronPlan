@@ -20,7 +20,7 @@
 - **A Table, Not a Form:** Seats are arranged on an arc-length-computed elliptical ring, the felt reports the round live, the deck is a fanned hand with optional keyboard shortcuts (`0–9`, `?`, arrow keys), and the reveal triggers a countdown, staggered 3D card flip, and consensus highlight.
 - **Characters:** Each person chooses a pet and color (or receives a deterministic hash-derived identity) that reflects round state without creating pressure.
 - **Optional Playful Layer:** Soft cosmetic throws and recess mode—rate-limited by the server, non-accumulating, and independently toggleable per room and per screen (see `docs/DECISIONS.md` ADR-005).
-- **BLANDSKRON / KronPlan Design System:** Dark mode by default with Light and System themes, `Sora` + `Inter` + `JetBrains Mono`, WCAG 2.2 AA calibrated contrast, Lucide SVG icons, and GPU-only animations respecting `prefers-reduced-motion`.
+- **BLANDSKRON / KronPlan Design System:** Dark mode by default with Light and System themes, local `Inter` and `JetBrains Mono` from [KronDesignSystem](docs/KDS.md), Lucide SVG icons, and GPU-only animations respecting `prefers-reduced-motion`.
 
 ## Video Walkthrough (Narrated in Spanish)
 

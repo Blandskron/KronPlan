@@ -79,7 +79,7 @@ producción real: sus hallazgos se corrigen en el trabajo de endurecimiento de d
 
 ## 5. UI/UX Guidelines
 
-- **CSS Variables**: Global themes are managed in `static/css/style.css` using `:root` variables (primitivas `--kp-*` traducidas a tokens semánticos como `--bg`, `--surface` y `--accent`; ver `docs/DESIGN_SYSTEM.md`).
+- **CSS Variables**: [Local KronDesignSystem tokens](KDS.md) feed the product roles in `static/css/style.css`.
 - **Responsive Layout**: Utilizing CSS Grid and Flexbox. The application gracefully degrades on mobile.
 - **Heuristics Applied**: 
   - *Feedback*: Modals/Toasts (`showToast`) appear on WS events. Buttons disable themselves on submit.

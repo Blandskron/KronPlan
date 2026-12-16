@@ -16,7 +16,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 21 | feature/kp-21-temas | 20 | Integrar raíz y puente de roles en base.html y style.css | Tres preferencias, clave antigua, almacenamiento denegado y cambio de SO en vivo | Destello, recuperar inicializador |
 
 ## Fase 3 · Componentes y marca
 

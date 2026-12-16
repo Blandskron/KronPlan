@@ -6,6 +6,9 @@ from django.template import Context, Template
 from django.templatetags.static import static
 
 from config import settings as production
+from rooms import test_e2e as room_e2e
+
+room_table = room_e2e.table
 
 
 @pytest.fixture
@@ -98,3 +101,89 @@ def test_kds_offline_isolation(browser, collected_kds):
             )
     finally:
         context.close()
+
+
+def test_theme_bootstrap_and_local_assets(client):
+    response = client.get("/")
+    html = response.content.decode()
+    assert (
+        html.index("kronplan-theme") < html.index("kds/kronplan.css") < html.index("css/style.css")
+    )
+    assert "fonts.googleapis" not in html and "fonts.gstatic" not in html
+    policy = response["Content-Security-Policy"]
+    assert "font-src 'self';" in policy and "fonts.googleapis" not in policy
+
+
+@pytest.mark.e2e
+def test_system_theme_before_paint_and_live_changes(live_server, page):
+    page.emulate_media(color_scheme="light", reduced_motion="reduce")
+    page.add_init_script("""
+        if (!localStorage.getItem('kronplan-theme')) {
+            localStorage.setItem('kronplan-theme','system');
+        }
+        requestAnimationFrame(() => {
+            window.firstTheme = document.documentElement.dataset.theme;
+        });
+    """)
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto(live_server.url)
+    page.wait_for_function("window.firstTheme !== undefined")
+    assert page.evaluate("window.firstTheme") == "light"
+    root = page.locator("html.kron[data-brand=kronplan]")
+
+    def check(mode, resolved):
+        page.wait_for_selector(f"html[data-theme-mode={mode}][data-theme={resolved}]")
+        assert root.evaluate("el => getComputedStyle(el).colorScheme") == resolved
+        bg = root.evaluate("el => getComputedStyle(el).getPropertyValue('--kron-bg').trim()")
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == bg
+        assert page.locator("#theme-toggle").get_attribute("data-mode") == mode
+        assert page.evaluate("localStorage.getItem('kronplan-theme')") == mode
+
+    check("system", "light")
+    page.emulate_media(color_scheme="dark")
+    check("system", "dark")
+    toggle = page.locator("#theme-toggle")
+    toggle.focus()
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Tab")
+    assert toggle.evaluate("el => el.matches(':focus-visible')")
+    assert toggle.evaluate("el => getComputedStyle(el).outlineStyle") == "solid"
+    page.keyboard.press("Enter")
+    page.emulate_media(color_scheme="light")
+    check("dark", "dark")
+    page.keyboard.press("Space")
+    page.reload()
+    page.emulate_media(color_scheme="dark")
+    check("light", "light")
+    page.evaluate("document.fonts.ready.then(() => true)")
+    assert all(url.startswith(live_server.url + "/") for url in requests)
+    assert any("inter.woff2" in url for url in requests)
+    assert any("jetbrains-mono.woff2" in url for url in requests)
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize("denied", [False, True])
+def test_theme_storage_fallback(live_server, page, denied):
+    if denied:
+        page.add_init_script("""
+            Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('blocked','SecurityError'); }
+            });
+        """)
+    else:
+        page.add_init_script("localStorage.setItem('kronplan-theme','invalid')")
+    page.goto(live_server.url)
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+    page.click("#theme-toggle")
+    assert page.locator("html").get_attribute("data-theme") == "light"
+
+
+@pytest.mark.e2e
+@pytest.mark.django_db(transaction=True)
+def test_room_controls_fit_at_tablet_width(live_server, page, room_table):
+    page.set_viewport_size({"width": 720, "height": 450})
+    room_e2e.enter_room(live_server, page, room_table)
+    page.wait_for_selector(".room-top-actions")
+    page.evaluate("document.fonts.ready.then(() => true)")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
