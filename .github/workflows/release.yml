@@ -58,6 +58,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: kronplan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: delivery
+      - name: G5 · Verificar la imagen antes de publicar
+        run: bash .github/scripts/verify-image.sh delivery
+
       - name: Extraer las notas del CHANGELOG
         run: |
           set -euo pipefail
@@ -72,4 +79,4 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             --title "KronPlan ${GITHUB_REF_NAME}" \
             --notes-file release-notes.md \
-            --verify-tag
+            --verify-tag delivery/kronplan.tar.gz delivery/image.id delivery/commit.sha delivery/SHA256SUMS

@@ -40,6 +40,10 @@
           {
             "context": "CI",
             "integration_id": 15368
+          },
+          {
+            "context": "G4",
+            "integration_id": 15368
           }
         ]
       }

@@ -6,6 +6,9 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Seguridad
+- Actualización de Django a 6.1.4 y controles de secretos y dependencias en CI.
+
 ### Añadido
 - Identidad oficial **KronPlan — Agile Planning & Estimation** (*Plan together. Build better.* · *Open Source · By BLANDSKRON*).
 - Activos vectoriales originales en `static/brand/` (isotipo `K` + cartas, logos dark/light, variantes monocromáticas, favicon SVG y tarjeta social Open Graph).

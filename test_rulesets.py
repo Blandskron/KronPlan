@@ -32,7 +32,10 @@ def test_branch_rules(branch):
     assert review["allowed_merge_methods"] == methods
     checks = rules["required_status_checks"]
     assert checks["strict_required_status_checks_policy"]
-    assert checks["required_status_checks"] == [{"context": "CI", "integration_id": 15368}]
+    assert checks["required_status_checks"] == [
+        {"context": "CI", "integration_id": 15368},
+        {"context": "G4", "integration_id": 15368},
+    ]
 
 
 def test_tag_creation_exception_cannot_override_immutability():
