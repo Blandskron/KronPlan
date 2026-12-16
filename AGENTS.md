@@ -65,3 +65,14 @@ El flujo de ramas, commits y publicación de versiones está en `CONTRIBUTING.md
 ## 7. Cuándo detenerse
 
 Al finalizar una unidad lógica y verificable, o al finalizar la fase actual. Nunca avances por cinco o diez fases de forma automática.
+
+## 8. Integración de cambios
+
+Aplica [CONTRIBUTING.md](CONTRIBUTING.md) antes de editar. Verifica tarea, árbol y remoto.
+Crea tipo/id-slug desde origin/develop actualizado. Abre PR a develop con squash convencional.
+Conserva `Co-authored-by: Codex <codex@openai.com>` en commits asistidos y squash.
+Solo promueve por PR interna develop → main con merge commit. Sincroniza cambios exclusivos
+de main por PR inversa. Exige CI verde, conversaciones resueltas y aprobación humana
+independiente vigente. Nunca simules revisión, reescribas o borres permanentes ni publiques
+una versión o cambies protecciones sin autorización expresa. Verifica el SHA de main antes
+de etiquetar. Ante falta de evidencia conserva la PR en borrador.
