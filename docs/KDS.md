@@ -12,7 +12,51 @@ Referencia reproducible de vistas principales con el servidor de pruebas Django 
 
 [KDS 980c122](https://github.com/Blandskron/KronDesignSystem/tree/980c1229320e7b8849ce16c708780378ea0d41a2a8c8d6943dd19b6e5f70b168), [catálogo](https://blandskron.github.io/KronDesignSystem/) y [npm](https://www.npmjs.com/package/@blandskron/design-system/v/0.1.0-alpha.1). El registro de marcas contiene KronPlan #D97706. Repositorio y latest declaran 0.1.0-alpha.1. El tarball exporta `.` a `./dist/tokens.js` y `./*` a `./dist/*`. Coinciden por SHA-256 los dos CSS y dos WOFF2 seleccionados con el dist local de ese checkout. Sin garantía de igualdad del resto ni de compilación limpia.
 
-Decisión para KP-20 según [integración](https://github.com/Blandskron/KronDesignSystem/blob/980c122/docs/INTEGRATION.md) y [temas](https://github.com/Blandskron/KronDesignSystem/blob/980c122/docs/THEMING.md). Fijar la dependencia exacta de desarrollo con package-lock.json. Ejecutar npm ci --ignore-scripts y concatenar dist/core.css y dist/brands/kronplan.css en ese orden en static/kds/kronplan.css. Copiar assets/inter.woff2 y assets/jetbrains-mono.woff2 bajo static/kds/assets con licencias y avisos. Versionar la selección, verificar hashes regenerando en CI y servir una hoja con Django static y collectstatic. Sin Node, CDN ni JS de KDS en producción. Actualizar por PR con diff de tokens, licencias, capturas y prueba aislada dentro y fuera de la raíz. Revertir lock, selección y enlace juntos.
+## Distribución reproducible en Django
+
+El [paquete de desarrollo](../package.json) fija `@blandskron/design-system` en
+`0.1.0-alpha.1`. El [lock](../package-lock.json) identifica el tarball de npm y su
+integridad SHA-512. El [sincronizador](../scripts/kds.mjs) resuelve los exports públicos
+`core.css` y `brands/kronplan.css`, los une con un salto LF en ese orden y conserva las
+rutas relativas a las dos fuentes. Copia la licencia MIT, los avisos del paquete y los
+textos SIL OFL de Inter y JetBrains Mono. Los siete archivos de [static/kds](../static/kds)
+se versionan juntos. No editar los generados a mano.
+
+Django y Docker usan los archivos del repositorio directamente. Solo hace falta Node 24
+para regenerar o verificar el paquete. La referencia de integración es la [guía de KDS](https://github.com/Blandskron/KronDesignSystem/blob/980c122/docs/INTEGRATION.md).
+Para una instalación limpia, desde la raíz:
+
+```bash
+npm ci --ignore-scripts
+npm run kds:check
+npm audit --audit-level=high
+```
+
+CI compara SHA-256 con los bytes generados en memoria y falla si falta, sobra o cambia
+un archivo. Para actualizar, revisar la versión en npm, los exports, las licencias y
+los [temas](https://github.com/Blandskron/KronDesignSystem/blob/980c122/docs/THEMING.md).
+Instalar con `npm install --save-dev --save-exact --ignore-scripts @blandskron/design-system@VERSION`
+sustituyendo VERSION por el número aprobado. Ejecutar `npm run kds:sync` y repetir la
+comprobación limpia. Comparar las siete huellas de dos instalaciones independientes,
+revisar el diff del lock y de la matriz, y adjuntar la evidencia a la PR. Para revertir,
+restaurar paquete, lock, sincronizador, estáticos y consumidores afectados por PR.
+
+### Prueba aislada
+
+[La prueba de integración](../test_kds.py) ejecuta collectstatic con el almacenamiento
+de producción en un directorio temporal y carga `{% static 'kds/kronplan.css' %}` con
+los nombres generados por WhiteNoise. Chromium solo recibe la página, la hoja y las
+dos fuentes locales. Se comprueban ambas paletas, los controles dentro y fuera de
+`.kron` y la carga sin conexión ni JavaScript. En PowerShell, con el entorno Python activo:
+
+```powershell
+python -m pytest test_kds.py
+$env:DJANGO_ALLOW_ASYNC_UNSAFE = "true"
+try { python -m pytest -m e2e test_kds.py } finally { Remove-Item Env:DJANGO_ALLOW_ASYNC_UNSAFE }
+```
+
+La incorporación a la plantilla base y la sustitución de fuentes externas corresponden
+a KP-21. Durante KP-20 solo la prueba carga la nueva hoja.
 
 ## Matriz oficial
 

@@ -46,5 +46,9 @@ CHANGELOG.md
 CONTRIBUTING.md
 SECURITY.md
 requirements-dev.txt
+node_modules/
+package.json
+package-lock.json
+scripts/kds.mjs
 conftest.py
 docker-compose.yml
