@@ -7,6 +7,7 @@ on:
   push:
     branches: [develop, main]
   pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
     branches: [develop, main]
   workflow_call:
 
@@ -27,6 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -37,9 +41,40 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-        run: python .github/scripts/flow.py pr
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python .github/scripts/flow.py pr
+          python .github/scripts/gates.py identity
+          git diff --check "$BASE_SHA...$HEAD_SHA"
+          git diff --name-only -z --diff-filter=ACMR "$BASE_SHA...$HEAD_SHA" -- '*.py' |
+            xargs -0 -r python -m ruff format --check --
       - name: ruff check
         run: python -m ruff check --output-format=github .
+
+  security:
+    name: G3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks 8.30.1 sobre historial alcanzable
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" -w /repo \
+            zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --no-banner --log-opts=HEAD .
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Auditar entorno resuelto con dependencias transitivas
+        run: |
+          python -m venv "$RUNNER_TEMP/project"
+          "$RUNNER_TEMP/project/bin/python" -m pip install -r requirements-dev.txt
+          "$RUNNER_TEMP/project/bin/python" -m pip check
+          python -m pip install pip-audit==2.10.1
+          python -m pip_audit --strict --path "$RUNNER_TEMP/project/lib/python3.13/site-packages"
 
   test:
     name: Tests (py${{ matrix.python-version }})
@@ -162,19 +197,45 @@ jobs:
             --entrypoint python \
             kronplan:ci manage.py check --deploy --fail-level WARNING
 
+      - name: G5 · Conservar la imagen probada y su identidad
+        run: |
+          mkdir delivery
+          cd delivery
+          docker image inspect --format '{{.Id}}' kronplan:ci > image.id
+          git rev-parse HEAD > commit.sha
+          docker save kronplan:ci | gzip -n > kronplan.tar.gz
+          sha256sum kronplan.tar.gz image.id commit.sha > SHA256SUMS
+          cd ..
+          bash .github/scripts/verify-image.sh delivery
+          mkdir negative
+          cp delivery/{commit.sha,image.id,SHA256SUMS} negative/
+          echo corrupt > negative/kronplan.tar.gz
+          if bash .github/scripts/verify-image.sh negative; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+        with:
+          name: kronplan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: delivery/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
   ci-ok:
     name: CI
     runs-on: ubuntu-latest
-    needs: [lint, test, django-checks, e2e, docker]
+    needs: [lint, test, django-checks, e2e, docker, security]
     if: always()
     steps:
       # Un único check al que apuntar desde la protección de rama, en vez de tener que
       # mantener la lista de jobs sincronizada a mano en los ajustes del repo.
       - name: Verificar que no falló nada
         run: |
+          echo "security=${{ needs.security.result }}"
           echo "lint=${{ needs.lint.result }}"
           echo "test=${{ needs.test.result }}"
           echo "django-checks=${{ needs.django-checks.result }}"
           echo "e2e=${{ needs.e2e.result }}"
           echo "docker=${{ needs.docker.result }}"
-          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "false" ]
+          [ "${{ contains(needs.*.result, 'skipped') || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "false" ]

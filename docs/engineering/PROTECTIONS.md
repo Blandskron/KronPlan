@@ -53,7 +53,9 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
 3. Aplicar tags.json y tag-creation.json en una ventana sin publicaciones. La excepción
    permite crear v* a administradores, sin permitir modificar ni borrar tags protegidos.
    La autorización de release y validación de procedencia de KP-10 siguen siendo necesarias.
-4. Aplicar develop.json y main.json. Sin excepciones de rama. Verificar CI estricto,
+4. Confirmar en una PR lista que el check G4 de revisión independiente se ejecuta
+   desde GitHub Actions (15368) junto a CI. Aplicar develop.json y main.json solo
+   con ambos checks disponibles. Sin excepciones de rama. Verificar CI estricto,
    una aprobación vigente distinta del último autor del push, revisión de propietarios,
    conversaciones resueltas y bloqueo de borrado y force push. Solo merge en main.
    Develop admite squash para trabajo y merge para sincronizar. El revisor debe verificar

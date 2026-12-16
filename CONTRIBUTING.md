@@ -64,6 +64,38 @@ Cobertura: el umbral de CI es 80 % general (90 %+ esperado en dominio/servicios)
 python -m pytest . --cov --cov-report=term-missing
 ```
 
+## Controles de integración
+
+- **G1 · Trazabilidad.** Usa un título convencional con el ID exacto de la rama temporal,
+  por ejemplo `ci(git): validar controles (KP-14)`. CI comprueba ruta, autor de PR,
+  nombre, correo y asunto de los commits de trabajo. Para promoción y sincronización
+  revisa el título convencional sin exigir otro ID. Verifica personalmente firmas
+  exigibles y coautorías antes de publicar y al preparar el squash.
+- **G2 · Calidad.** Además de la suite anterior, CI ejecuta `git diff --check` y
+  `python -m ruff format --check` sobre Python modificado. Todos los trabajos del
+  agregador CI deben concluir correctamente, incluidos Docker y Playwright.
+- **G3 · Seguridad.** Gitleaks analiza el historial alcanzable con resultados censurados.
+  Toda excepción requiere revisión de la huella individual. La única inicial corresponde
+  a la contraseña ficticia de throttling. pip-audit 2.10.1 analiza el entorno aislado
+  resuelto con requirements-dev.txt, incluidas dependencias transitivas. Un aviso o
+  error de auditoría bloquea CI. Revisar también privacidad, permisos y migraciones.
+- **G4 · Revisión.** Al salir de borrador o cambiar la PR o sus revisiones, G4 comprueba
+  el SHA actual, una aprobación de otra cuenta de usuario con escritura, ausencia de
+  solicitudes de cambios y conversaciones resueltas. Si hay más de 100 hilos o revisiones
+  el control se bloquea para evitar aprobar datos parciales. Tras resolver conversaciones,
+  repetir G4 en el SHA vigente. Una cuenta de usuario por sí sola no acredita independencia
+  humana. Confirmarla antes de integrar. G4 es independiente de CI y se omite en borradores.
+  Exigir ambos checks y las reglas nativas al activar KP-11 con autorización.
+- **G5 · Entrega.** El job Docker guarda y recarga la imagen probada. Verifica el ID,
+  el commit y las sumas SHA-256 y exige rechazo de un archivo corrupto. En main y tags
+  conserva el paquete en Actions 14 días con nombre único por ejecución e intento.
+  Release descarga el del mismo intento, verifica de nuevo y adjunta los cuatro archivos
+  a la versión. Ante un reintento parcial sin paquete repetir el flujo completo.
+  Desplegar el archivo validado sin reconstruirlo. Para recuperar, seleccionar el último
+  paquete saludable compatible con los datos y verificarlo desde su commit con
+  `bash .github/scripts/verify-image.sh ruta-del-paquete` antes del despliegue autorizado.
+  El script carga la imagen en el Docker local bajo kronplan:ci. Usar un entorno aislado.
+
 ## Reglas que no se negocian
 
 Estas no están abiertas a discusión dentro de un pull request. Si crees que una debería
@@ -115,7 +147,8 @@ repo. La configuración que corresponde a este flujo, en *Settings → Branches 
 
 - Require a pull request before merging (1 aprobación)
 - Require status checks to pass → **`CI`** (el job agregador de `ci.yml`; apuntar a ese en
-  vez de a los cinco jobs evita tener que mantener la lista a mano)
+  vez de a los jobs técnicos evita tener que mantener la lista a mano)
+- Exigir también **G4** como check independiente para PR listas
 - Require branches to be up to date before merging
 - Require conversation resolution before merging
 - Bloquear force push y borrado, invalidar aprobaciones obsoletas y proteger tags de versión.
