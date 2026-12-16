@@ -55,8 +55,12 @@ $env:DJANGO_ALLOW_ASYNC_UNSAFE = "true"
 try { python -m pytest -m e2e test_kds.py } finally { Remove-Item Env:DJANGO_ALLOW_ASYNC_UNSAFE }
 ```
 
-La incorporación a la plantilla base y la sustitución de fuentes externas corresponden
-a KP-21. Durante KP-20 solo la prueba carga la nueva hoja.
+La plantilla base carga Inter local mediante preload y enlaza la hoja KDS antes
+de style.css. La política CSP restringe las fuentes al origen de Django. El script
+con nonce resuelve la preferencia antes de las hojas, sincroniza el color del navegador
+con --kron-bg y solo sigue el sistema cuando se elige system. Sin almacenamiento
+se conserva la elección durante la página actual. La vista 500 autónoma y Pages
+se migran por separado.
 
 ## Matriz oficial
 

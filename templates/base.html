@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 Blandskron. All rights reserved. -->
 {% load static %}
-<html lang="es">
+<html lang="es" class="kron" data-brand="kronplan" data-theme="dark" data-theme-mode="dark">
 <head>
     <meta charset="UTF-8">
     {% comment %}
@@ -9,9 +9,54 @@
     teléfono con notch y la carcasa se delata como una página web.
     {% endcomment %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0D1020" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#F5F7FB" media="(prefers-color-scheme: light)">
-    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="color-scheme" content="dark">
+    <script nonce="{{ csp_nonce }}">
+        (() => {
+            const root = document.documentElement;
+            const media = window.matchMedia('(prefers-color-scheme: dark)');
+            const modes = ['dark', 'light', 'system'];
+            const labels = {
+                dark: 'Tema: oscuro (cambiar a claro)',
+                light: 'Tema: claro (cambiar a sistema)',
+                system: 'Tema: sistema (cambiar a oscuro)'
+            };
+            let mode = 'dark';
+            try {
+                const saved = localStorage.getItem('kronplan-theme') || localStorage.getItem('planning-pocket-theme');
+                if (modes.includes(saved)) mode = saved;
+            } catch (_) {}
+
+            // Antes de cargar CSS, los dos valores de --kron-bg sincronizan el navegador.
+            function applyTheme() {
+                const theme = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode;
+                root.dataset.themeMode = mode;
+                root.dataset.theme = theme;
+                document.querySelector('meta[name="color-scheme"]').content = theme;
+                document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0d0d0d' : '#ffffff';
+            }
+
+            applyTheme();
+            media.addEventListener?.('change', () => {
+                if (mode === 'system') applyTheme();
+            });
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggle = document.getElementById('theme-toggle');
+                function labelToggle() {
+                    toggle.setAttribute('aria-label', labels[mode]);
+                    toggle.title = labels[mode];
+                    toggle.dataset.mode = mode;
+                }
+                labelToggle();
+                toggle.addEventListener('click', () => {
+                    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+                    applyTheme();
+                    labelToggle();
+                    try { localStorage.setItem('kronplan-theme', mode); } catch (_) {}
+                });
+            });
+        })();
+    </script>
     <meta name="description" content="KronPlan — Agile Planning &amp; Estimation. Plan together. Build better. Open Source · By BLANDSKRON.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="KronPlan">
@@ -24,23 +69,8 @@
     <meta name="apple-mobile-web-app-title" content="KronPlan">
     <link rel="icon" type="image/svg+xml" href="{% static 'brand/favicon.svg' %}">
     <title>{% block title %}KronPlan — Agile Planning &amp; Estimation{% endblock %}</title>
-    <script nonce="{{ csp_nonce }}">
-        (() => {
-            let mode = null;
-            try {
-                mode = localStorage.getItem('kronplan-theme') || localStorage.getItem('planning-pocket-theme');
-            } catch (_) {}
-            if (mode !== 'dark' && mode !== 'light' && mode !== 'system') {
-                mode = 'dark';
-            }
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.dataset.themeMode = mode;
-            document.documentElement.dataset.theme = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
-        })();
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sora:wght@600;700;800&display=swap">
+    <link rel="preload" href="{% static 'kds/assets/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'kds/kronplan.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -117,50 +147,6 @@
     </nav>
     {% endwith %}
     <script nonce="{{ csp_nonce }}">
-        const root = document.documentElement;
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeColorMetas = document.querySelectorAll('meta[name="theme-color"]');
-        const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-        const THEME_MODES = ['dark', 'light', 'system'];
-        const THEME_LABELS = {
-            dark: 'Tema: oscuro (cambiar a claro)',
-            light: 'Tema: claro (cambiar a sistema)',
-            system: 'Tema: sistema (cambiar a oscuro)'
-        };
-
-        function resolveTheme(mode) {
-            if (mode === 'system') return themeMedia.matches ? 'dark' : 'light';
-            return mode === 'light' ? 'light' : 'dark';
-        }
-
-        function syncThemeControl() {
-            const mode = THEME_MODES.includes(root.dataset.themeMode) ? root.dataset.themeMode : 'dark';
-            const resolved = resolveTheme(mode);
-            root.dataset.themeMode = mode;
-            root.dataset.theme = resolved;
-            const label = THEME_LABELS[mode];
-            themeToggle.setAttribute('aria-label', label);
-            themeToggle.title = label;
-            themeToggle.dataset.mode = mode;
-            const chrome = resolved === 'dark' ? '#0D1020' : '#F5F7FB';
-            themeColorMetas.forEach(meta => { meta.content = chrome; });
-        }
-
-        themeToggle.addEventListener('click', () => {
-            const current = THEME_MODES.includes(root.dataset.themeMode) ? root.dataset.themeMode : 'dark';
-            const next = THEME_MODES[(THEME_MODES.indexOf(current) + 1) % THEME_MODES.length];
-            root.dataset.themeMode = next;
-            try { localStorage.setItem('kronplan-theme', next); } catch (_) {}
-            syncThemeControl();
-        });
-
-        if (typeof themeMedia.addEventListener === 'function') {
-            themeMedia.addEventListener('change', () => {
-                if (root.dataset.themeMode === 'system') syncThemeControl();
-            });
-        }
-
-        syncThemeControl();
         document.querySelectorAll('form').forEach(form => {
             form.addEventListener('submit', () => {
                 const button = form.querySelector('button[type="submit"]');

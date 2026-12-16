@@ -52,12 +52,12 @@ Flujo central: Crear sala → compartir enlace → escribir nombre → votar.
 
 ## 5. Design System
 
-La especificación completa de identidad visual y tokens vive en [`docs/BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md) y [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+La [matriz oficial](KDS.md) y el [puente de roles](DESIGN_SYSTEM.md) definen la interfaz Django.
+La raíz `.kron` con `data-brand="kronplan"` recibe los tokens locales `--kron-*`.
+La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surface` y `--accent`.
 
-El frontend declara una sola vez sus primitivas de marca `--kp-*` en `static/css/style.css` y las traduce a los tokens semánticos que consumen los componentes (`--bg`, `--surface`, `--accent`, `--felt`…).
-
-- **Temas:** modo oscuro por defecto (`dark`), modo claro (`light`) y preferencia del sistema (`system`), almacenados en navegador y verificados bajo WCAG 2.2 AA.
-- **Tipografía:** **Sora** (títulos/display), **Inter** (interfaz/cuerpo) y **JetBrains Mono** (cartas, códigos y cifras tabulares), con respaldo del sistema.
+- **Temas:** oscuro por defecto, claro y sistema. La preferencia se aplica antes del CSS. Validar contraste WCAG 2.2 AA por pantalla.
+- **Tipografía:** Inter local para títulos y cuerpo, JetBrains Mono local para cartas, códigos y cifras, con respaldo del sistema.
 - **Escala, forma y movimiento:** base espacial de 4 px, radios de `8/12/16/24/999 px`, iconografía Lucide SVG (`templates/partials/_icons.html`), microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
 
 ### La regla que más fácil se rompe
