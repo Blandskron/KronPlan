@@ -76,3 +76,34 @@ de main por PR inversa. Exige CI verde, conversaciones resueltas y aprobación h
 independiente vigente. Nunca simules revisión, reescribas o borres permanentes ni publiques
 una versión o cambies protecciones sin autorización expresa. Verifica el SHA de main antes
 de etiquetar. Ante falta de evidencia conserva la PR en borrador.
+
+## 9. Procedimientos Git obligatorios por evento
+
+Aplica el perfil B de BLK-ENG-001 v1.0, anexo A.1, con la excepción de ramas del
+[ADR-010](docs/DECISIONS.md). Lee y aplica cada skill correspondiente al evento.
+Si el cliente no la descubre, abre directamente el archivo enlazado. Si falta o
+contradice una regla superior, detén la acción afectada y comunica la discrepancia.
+Antes de integrar aplica tanto pull-request como quality-gates.
+
+| Evento | Procedimiento local |
+|---|---|
+| Al iniciar cada tarea, tras las lecturas de arranque, o al cambiar políticas | [blandskron-git-governance](.agents/skills/blandskron-git-governance/SKILL.md) |
+| Al crear, clonar o migrar el repositorio | [blandskron-git-bootstrap](.agents/skills/blandskron-git-bootstrap/SKILL.md) |
+| Antes de editar archivos | [blandskron-git-workflow](.agents/skills/blandskron-git-workflow/SKILL.md) |
+| Antes de crear, actualizar o cambiar de rama | [blandskron-git-branching](.agents/skills/blandskron-git-branching/SKILL.md) |
+| Antes de cada commit o squash | [blandskron-git-commits](.agents/skills/blandskron-git-commits/SKILL.md) |
+| Al abrir, revisar o integrar una PR | [blandskron-git-pull-request](.agents/skills/blandskron-git-pull-request/SKILL.md) |
+| Antes de integrar, promover o publicar y al validar una unidad | [blandskron-git-quality-gates](.agents/skills/blandskron-git-quality-gates/SKILL.md) |
+| Al preparar versión, tag o despliegue | [blandskron-git-release](.agents/skills/blandskron-git-release/SKILL.md) |
+| Al responder a un incidente de producción | [blandskron-git-hotfix](.agents/skills/blandskron-git-hotfix/SKILL.md) |
+| Ante regresión o fallo de despliegue | [blandskron-git-rollback](.agents/skills/blandskron-git-rollback/SKILL.md) |
+| Tras confirmar un merge y en la revisión semanal | [blandskron-git-hygiene](.agents/skills/blandskron-git-hygiene/SKILL.md) |
+| Al cerrar un ciclo, en la revisión mensual o al solicitar una auditoría | [blandskron-git-audit](.agents/skills/blandskron-git-audit/SKILL.md) |
+
+La fuente canónica está en `.agents/skills/`. Codex usa estas rutas directamente.
+Para clientes sin descubrimiento nativo, usa esta tabla sin duplicar procedimientos.
+El [manifiesto](docs/engineering/skills-manifest.json) identifica el conjunto versionado.
+Al modificarlo, revisa el diff de las skills y sus enlaces, incrementa la versión en
+`test_skills_manifest.py`, regenera con `python test_skills_manifest.py --write`
+y verifica con `python -m pytest test_skills_manifest.py`. La prueba compara la tabla,
+los archivos y sus SHA-256 con saltos LF. El descubrimiento nativo se comprueba aparte.

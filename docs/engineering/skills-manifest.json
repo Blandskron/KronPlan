@@ -1,0 +1,86 @@
+{
+  "standard": "BLK-ENG-001 v1.0",
+  "annex": "A.1",
+  "profile": "B",
+  "exception": "ADR-010",
+  "version": "1.0.0",
+  "adapters": {
+    "codex": ".agents/skills",
+    "fallback": "AGENTS.md"
+  },
+  "encoding": "UTF-8 LF",
+  "skills": [
+    {
+      "name": "blandskron-git-governance",
+      "event": "Al iniciar cada tarea, tras las lecturas de arranque, o al cambiar políticas",
+      "path": ".agents/skills/blandskron-git-governance/SKILL.md",
+      "sha256": "01a46ab4d1ea6038bdfafb6d612c52c018272d09c58b723a4bde326afb45ffe9"
+    },
+    {
+      "name": "blandskron-git-bootstrap",
+      "event": "Al crear, clonar o migrar el repositorio",
+      "path": ".agents/skills/blandskron-git-bootstrap/SKILL.md",
+      "sha256": "7affe66a2908463ecbc8722891c76f575468ea6693d6f77dca16eeca196166e5"
+    },
+    {
+      "name": "blandskron-git-workflow",
+      "event": "Antes de editar archivos",
+      "path": ".agents/skills/blandskron-git-workflow/SKILL.md",
+      "sha256": "76615c1f701888ff16dffe766eea592c75248184007a05a440cd7b5b4884d550"
+    },
+    {
+      "name": "blandskron-git-branching",
+      "event": "Antes de crear, actualizar o cambiar de rama",
+      "path": ".agents/skills/blandskron-git-branching/SKILL.md",
+      "sha256": "8aa04884a2f81360868b0bd802651d4c1484dc6bc9ac633f7b3d68fdcc6999b2"
+    },
+    {
+      "name": "blandskron-git-commits",
+      "event": "Antes de cada commit o squash",
+      "path": ".agents/skills/blandskron-git-commits/SKILL.md",
+      "sha256": "f10cf6aea880df42f28863a1434ab951ed2dcaff26446e833161443d0fb06216"
+    },
+    {
+      "name": "blandskron-git-pull-request",
+      "event": "Al abrir, revisar o integrar una PR",
+      "path": ".agents/skills/blandskron-git-pull-request/SKILL.md",
+      "sha256": "dc829fa360c19d3da7f8a603f2cf683a533dfd0aafe6788059f26142a3b1b26a"
+    },
+    {
+      "name": "blandskron-git-quality-gates",
+      "event": "Antes de integrar, promover o publicar y al validar una unidad",
+      "path": ".agents/skills/blandskron-git-quality-gates/SKILL.md",
+      "sha256": "5d5d68ff4ca72970518f73b4e28ee5e5108f3a612ac1dc8948eb0d6c78e8fca7"
+    },
+    {
+      "name": "blandskron-git-release",
+      "event": "Al preparar versión, tag o despliegue",
+      "path": ".agents/skills/blandskron-git-release/SKILL.md",
+      "sha256": "a3063dbfdfc9adc3e604538ac06dbde335d4189079b9f4a87c0893465d2c33e5"
+    },
+    {
+      "name": "blandskron-git-hotfix",
+      "event": "Al responder a un incidente de producción",
+      "path": ".agents/skills/blandskron-git-hotfix/SKILL.md",
+      "sha256": "765d73d0207f92d71f74d7008abac4c61e7529310185556c8dde8becb5f1a0b7"
+    },
+    {
+      "name": "blandskron-git-rollback",
+      "event": "Ante regresión o fallo de despliegue",
+      "path": ".agents/skills/blandskron-git-rollback/SKILL.md",
+      "sha256": "127914e35ea2e99dbb9ba5e1d69b4c233f3f364c00c66f1bd324961088b4ed8b"
+    },
+    {
+      "name": "blandskron-git-hygiene",
+      "event": "Tras confirmar un merge y en la revisión semanal",
+      "path": ".agents/skills/blandskron-git-hygiene/SKILL.md",
+      "sha256": "daf16d2073daf635ea6839af55c206ab33d5dedae25a1c1d303203a0a1818c12"
+    },
+    {
+      "name": "blandskron-git-audit",
+      "event": "Al cerrar un ciclo, en la revisión mensual o al solicitar una auditoría",
+      "path": ".agents/skills/blandskron-git-audit/SKILL.md",
+      "sha256": "db146609a2d69f2a27e0948b9cf94d7528e0dc04834758cccbb9c1f084dcb609"
+    }
+  ]
+}
