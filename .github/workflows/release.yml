@@ -23,9 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Verificar tag anotado en la línea principal de main
+        run: python .github/scripts/flow.py release
       # Un tag que no coincide con pyproject.toml produce una release que miente sobre lo
       # que contiene. Se comprueba aquí porque es barato y el error es caro de deshacer.
       - name: Comparar el tag con pyproject.toml y el CHANGELOG

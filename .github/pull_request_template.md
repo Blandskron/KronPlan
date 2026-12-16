@@ -1,3 +1,14 @@
+## Tarea y ruta
+
+<!-- ID, criterios de aceptación y exclusiones. Elige una ruta. -->
+- [ ] Temporal → develop por squash convencional con coautorías
+- [ ] develop → main por merge commit
+- [ ] main → develop por merge commit de sincronización
+
+## Impacto y reversión
+
+<!-- Seguridad, privacidad, compatibilidad, dependencias, migraciones y pasos para revertir. -->
+
 ## Qué cambia
 
 <!-- Una unidad coherente de trabajo. Si necesitas viñetas para varios temas sin relación,
@@ -8,6 +19,9 @@
 <!-- El problema, no la solución. La solución ya está en el diff. -->
 
 ## Cómo lo verificaste
+
+<!-- Adjunta resultados y capturas en ambos temas, móvil y escritorio si cambia UI. -->
+- [ ] `python manage.py makemigrations --check --dry-run`
 
 - [ ] `python -m pytest .`
 - [ ] `python -m ruff check .`
@@ -21,3 +35,8 @@
 - [ ] Si tomé una decisión que costará revertir, la registré en `docs/DECISIONS.md`
 - [ ] Si añadí una dependencia, expliqué arriba por qué no se puede sin ella
 - [ ] Ningún voto sale al cliente antes del reveal
+
+## Antes de integrar
+
+- [ ] CI verde sobre la versión integrable y conversaciones resueltas
+- [ ] Aprobación humana independiente vigente

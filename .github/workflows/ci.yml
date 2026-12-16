@@ -1,14 +1,13 @@
 # Copyright (c) 2026 Blandskron. All rights reserved.
 #
-# Validación de cada cambio antes de que llegue a main. Sigue GitHub Flow: main siempre
-# desplegable, todo lo demás entra por pull request y tiene que pasar por aquí.
+# Integración en develop y promoción a main.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   workflow_call:
 
 concurrency:
@@ -34,6 +33,11 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
+      - name: Validar origen y destino de la PR
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: python .github/scripts/flow.py pr
       - name: ruff check
         run: python -m ruff check --output-format=github .
 
