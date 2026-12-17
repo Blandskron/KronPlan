@@ -26,14 +26,8 @@ def test_dialog_and_notifications(live_server, page, room_table):
     page.wait_for_selector("[data-remove]:focus")
     assert page.evaluate("commands") == []
     trigger.press("Enter")
-    page.evaluate("""() => {
-        window.closedDialog = new Promise(resolve => {
-            const dialog = document.querySelector("#remove-player");
-            dialog.addEventListener("close", () => resolve(true), {once: true});
-        });
-    }""")
     page.locator("#remove-player .button-danger").click()
-    page.evaluate("window.closedDialog")
+    assert not page.locator("#remove-player").is_visible()
     assert page.evaluate("commands") == [["participant.remove", {"participant_id": guest.pk}]]
     page.evaluate("showToast('Enlace copiado')")
     assert page.locator('#toast.show[role="status"]').inner_text() == "Enlace copiado"

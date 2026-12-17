@@ -1236,15 +1236,16 @@ const removeDialog = document.getElementById('remove-player');
 function removeParticipant(trigger) {
     const participantId = Number(trigger.dataset.remove);
     removeDialog.querySelector('h2').textContent = '¿Expulsar a ' + trigger.dataset.name + ' de la sala?';
-    removeDialog.onclose = () => {
-        trigger.focus();
-        if (removeDialog.returnValue === 'confirm') send('participant.remove', {participant_id: participantId});
+    // El evento close puede llegar después de reabrir el diálogo.
+    removeDialog.querySelector('.button-danger').onclick = () => {
+        if (!removeDialog.open) return;
+        removeDialog.close();
+        send('participant.remove', {participant_id: participantId});
     };
-    removeDialog.returnValue = '';
     removeDialog.showModal();
 }
 removeDialog.querySelector('[data-cancel]').onclick = () => removeDialog.close();
-removeDialog.querySelector('.button-danger').onclick = () => removeDialog.close('confirm');
+
 function finishIssue() {
     const input = document.getElementById('final-result-input');
     if (input.value) { send('issue.finish', {final_result: input.value}); input.value = ''; }
