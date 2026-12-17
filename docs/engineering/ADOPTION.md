@@ -47,7 +47,7 @@ Aplicar la skill hygiene. Revisar al día hábil siguiente las temporales fusion
 solicitar revisión a los 7 días sin actividad y acordar resolución a los 14.
 Nunca inferir permiso de borrado de un resultado de auditoría.
 
-**Cada mes y al cierre del ciclo**, contrastar las [reglas propuestas](PROTECTIONS.md)
+**Cada mes y al cierre del ciclo**, contrastar las [reglas documentadas](PROTECTIONS.md)
 con las efectivas de ambas ramas, tags, permisos, CODEOWNERS, checks y conversaciones.
 Registrar si faltan revisores elegibles. Para una ventana UTC de hasta 20 PR, sustituir
 las fechas del ejemplo y ejecutar con GitHub CLI autenticada en modo de lectura.

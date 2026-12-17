@@ -90,6 +90,10 @@ python -m pytest . --cov --cov-report=term-missing
   repetir G4 en el SHA vigente. Una cuenta de usuario por sí sola no acredita independencia
   humana. Confirmarla antes de integrar. G4 es independiente de CI y se omite en borradores.
   CI y G4 son checks obligatorios en develop y main por las reglas activas.
+  G4 lee el control desde la base y reintenta ejecuciones con resultado discrepante
+  de la misma PR y SHA hasta el tercer intento. Si la base aún carece del script,
+  se agotan los intentos o falla el reintento, repetir manualmente los G4 pendientes
+  tras comprobar la revisión. Cada ejecución vuelve a consultar GitHub.
 - **G5 · Entrega.** El job Docker guarda y recarga la imagen probada. Verifica el ID,
   el commit y las sumas SHA-256 y exige rechazo de un archivo corrupto. En main y tags
   conserva el paquete en Actions 14 días con nombre único por ejecución e intento.
