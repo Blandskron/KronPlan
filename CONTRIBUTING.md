@@ -89,7 +89,7 @@ python -m pytest . --cov --cov-report=term-missing
   el control se bloquea para evitar aprobar datos parciales. Tras resolver conversaciones,
   repetir G4 en el SHA vigente. Una cuenta de usuario por sí sola no acredita independencia
   humana. Confirmarla antes de integrar. G4 es independiente de CI y se omite en borradores.
-  Exigir ambos checks y las reglas nativas al activar KP-11 con autorización.
+  CI y G4 son checks obligatorios en develop y main por las reglas activas.
 - **G5 · Entrega.** El job Docker guarda y recarga la imagen probada. Verifica el ID,
   el commit y las sumas SHA-256 y exige rechazo de un archivo corrupto. En main y tags
   conserva el paquete en Actions 14 días con nombre único por ejecución e intento.
@@ -168,9 +168,9 @@ Números: `MAYOR` cuando rompes el protocolo WebSocket o la configuración de de
 
 ## Proteger main y develop
 
-La protección es un ajuste del repositorio, no un archivo. El estado objetivo y el
-procedimiento de activación están en [PROTECTIONS.md](docs/engineering/PROTECTIONS.md).
-Se aplica solo con autorización separada.
+La protección es un ajuste del repositorio, no un archivo. Las reglas activas, sus IDs
+y cómo comprobarlas están en [PROTECTIONS.md](docs/engineering/PROTECTIONS.md).
+Cambiarlas en GitHub requiere autorización expresa del propietario.
 
 ## Reportar un fallo de seguridad
 

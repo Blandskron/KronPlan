@@ -1,8 +1,23 @@
-# KP-11 · Protecciones propuestas para KronPlan
+# Protecciones de KronPlan
 
-**Pendiente de autorización y validación remota.** Los JSON de [rulesets](rulesets/)
-describen el estado objetivo. Enviarlos a la API con enforcement activo cambiaría GitHub
-inmediatamente. Guardarlos en el repositorio no aplica reglas.
+**Activas desde el 17-12-2026**, con autorización expresa del propietario. Los JSON de
+[rulesets](rulesets/) son la fuente del estado aplicado. Cambiarlos en el repositorio no
+cambia GitHub: cualquier ajuste remoto necesita otra autorización.
+
+| Ruleset | ID | Ámbito |
+|---|---|---|
+| KronPlan develop | 29833686 | `refs/heads/develop` |
+| KronPlan main | 29833688 | `refs/heads/main` |
+| KronPlan immutable releases | 29833681 | `refs/tags/v*`, sin modificar ni borrar |
+| KronPlan release managers | 29833683 | `refs/tags/v*`, creación solo por administradores |
+
+Se crearon desactivados, se compararon con estos JSON y se activaron primero las
+etiquetas y después las ramas. [CODEOWNERS](../../.github/CODEOWNERS) asigna las rutas
+sensibles al propietario y a @blandskron-AI. Para comprobar el estado efectivo:
+`gh api repos/Blandskron/KronPlan/rules/branches/develop` y lo mismo para main.
+
+Lo que sigue documenta las condiciones y el procedimiento con que se activaron, y sirve
+para revisarlas o recuperarlas.
 
 ## Condiciones antes de activar
 
@@ -23,7 +38,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
   un check externo de revisión humana del SHA vigente, sin atribuirle validez de CODEOWNER.
   Véanse [revisiones obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
   y [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
-- Preparar .github/CODEOWNERS en otra PR cuando haya responsables elegibles. Cubrir
+- .github/CODEOWNERS se preparó al activar las reglas, con responsables elegibles. Cubre
   /.github/, /accounts/, /config/, /rooms/services.py, /rooms/consumers.py y
   /rooms/views.py con el propietario y otro responsable habilitado por patrón.
   Comprobar en ambas bases que GitHub reconoce las rutas sin errores y pide revisión
