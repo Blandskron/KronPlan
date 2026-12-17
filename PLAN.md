@@ -26,7 +26,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 41 | feature/kp-41-landing | 40 | landing.html | CTA conduce al flujo correcto por sesión | Enlace roto, recuperar portada |
 | 42 | feature/kp-42-acceso | 40 | registration/login y register | Crear cuenta, validar errores y entrar | Bloqueo, restaurar formularios |
 | 43 | feature/kp-43-panel | 42 | accounts/dashboard | Lista vacía, activa e histórica navegable | Pérdida de acceso, restaurar lista |
 | 44 | feature/kp-44-crear | 43 | rooms/create_room | Crear sala y copiar enlace válido | Duplicado, recuperar formulario |
@@ -38,8 +37,8 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 | 50 | feature/kp-50-recreo | 47 | Sprite, avatares y recreo en room_detail | Activar, mover y cerrar al revelar con movimiento reducido | Interferencia, restaurar animaciones |
 | 51 | feature/kp-51-limites | 45 | close_room_confirm, room_closed, room_full y room_removed | Confirmar cierre, capacidad y veto con socket 4403 | Reingreso indebido, recuperar vistas |
 | 52 | feature/kp-52-errores | 40 | 404.html y 500.html | Simular errores sin DEBUG, conservar códigos y navegación | Fallo recursivo, restaurar HTML |
-| 53 | docs/kp-53-showcase | 41,49,50,51,52 | index.html, README, guías y screenshots | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
-| 54 | docs/kp-54-video | 53 | Revisar docs/media y README | Si quedó obsoleto renovar vídeo y capítulos o desvincular hasta renovación | Evidencia antigua, retirar enlace |
+| 53 | docs/kp-53-showcase | 41,49,50,51,52 | Revalidar index.html, README, guías y capturas tras renovar las pantallas | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
+| 54 | docs/kp-54-video | 53 | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |
 
 ## Fase 5 · QA y promoción
 
