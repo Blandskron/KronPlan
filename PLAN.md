@@ -16,7 +16,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 46 | feature/kp-46-mesa | 45 | rooms/room_detail y CSS de paño | Historia, conexión y anillo sin solapes | Geometría, recuperar escenario |
 | 47 | feature/kp-47-asientos | 46 | room_detail y _table_sprite | Rol, nombres largos y presencia al reconectar | Confusión, recuperar asientos |
 | 48 | feature/kp-48-baraja | 47 | room_detail y CSS de cartas | 8 y 13 cartas, cambiar voto y retirar carta inválida sin filtrar valores | Privacidad, restaurar mano |
 | 49 | feature/kp-49-resultados | 48 | room_detail y resumen | Solo facilitador revela, consenso, promedio y reinicio limpian estado | Resultado obsoleto, recuperar resumen |

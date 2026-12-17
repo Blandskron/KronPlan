@@ -58,7 +58,7 @@
                     </fieldset>
                 </div>
             </details>
-            <span id="ws-status" class="connection-state" title="Conectando"><span aria-hidden="true"></span><span class="connection-label">Conectando</span></span>
+            <span id="ws-status" class="connection-state" role="status" aria-atomic="true" title="Conectando"><span aria-hidden="true"></span><span class="connection-label">Conectando</span></span>
             <button class="room-button room-button-secondary" type="button" id="share-room" data-url="{% url 'room_detail' room.public_id %}"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-share"></use></svg> Compartir</button>
         </div>
     </header>
@@ -78,7 +78,7 @@
             {% endif %}
             <ul class="room-issue-list" id="room-issues">
                 {% for issue in issues %}
-                    <li class="room-issue {% if room.active_issue_id == issue.id %}is-active{% endif %}" data-issue-id="{{ issue.id }}">
+                    <li class="room-issue {% if room.active_issue_id == issue.id %}is-active{% endif %}" data-issue-id="{{ issue.id }}" data-state="{{ issue.status }}">
                         <div>
                             <small>{% if issue.status == 'estimated' %}Estimado · {{ issue.final_result }}{% elif room.active_issue_id == issue.id %}En estimación{% else %}Pendiente{% endif %}</small>
                             <span>{{ issue.title }}</span>
@@ -88,7 +88,7 @@
                         {% endif %}
                     </li>
                 {% empty %}
-                    <li class="issues-empty">Añade una historia para comenzar.</li>
+                    <li class="issues-empty">Puedes votar sin historia.</li>
                 {% endfor %}
             </ul>
             {% if is_owner and room.status == 'active' %}
@@ -100,14 +100,14 @@
         </details>
 
         <section class="poker-table-card" id="poker-table-card">
-            <div class="round-heading" id="active-issue-display">
+            <div class="round-heading" id="active-issue-display" aria-live="polite" aria-atomic="true">
                 <div class="round-status {% if room.voting_status == 'revealed' %}is-revealed{% endif %}"><span aria-hidden="true"></span><span id="round-label">{% if room.voting_status == 'revealed' %}Votos revelados{% else %}Votación abierta{% endif %}</span></div>
                 {% if room.active_issue %}
                     <h1>{{ room.active_issue.title }}</h1>
                     <p>{{ room.active_issue.description }}</p>
                 {% else %}
                     <h1>Estimación libre</h1>
-                    <p>Vota directamente o añade una historia para organizar la sesión.</p>
+                    <p>{% if is_owner %}Vota directamente o añade una historia para organizar la sesión.{% else %}Elige una carta para votar sin una historia activa.{% endif %}</p>
                 {% endif %}
             </div>
 
@@ -324,6 +324,7 @@ function layoutSeats() {
 
     /* Radii come from the room the seats actually leave, not from a fixed
        percentage: that is what keeps the outermost seat inside the stage. */
+    stage.classList.remove('is-packed');
     const box = stage.getBoundingClientRect();
     let widest = 0;
     let tallest = 0;
@@ -333,10 +334,26 @@ function layoutSeats() {
         if (rect.height > tallest) tallest = rect.height;
     });
     const rx = Math.max(40, (box.width - widest) / 2 - 4);
-    const ry = Math.max(30, (box.height - tallest) / 2 - 4);
+    // Give adjacent seats enough space before falling back to rows on a full table.
+    let ry = Math.max(30, (box.height - tallest) / 2 - 4);
+    let angles = ringAngles(total, rx, ry);
+    if (total > 1 && window.matchMedia('(min-width: 701px)').matches) {
+        const crowded = () => angles.some((a, i) => {
+            const b = angles[(i + 1) % total];
+            return Math.abs(rx * (Math.cos(a) - Math.cos(b))) < widest + 4 &&
+                Math.abs(ry * (Math.sin(a) - Math.sin(b))) < tallest + 4;
+        });
+        let height = metrics.stage;
+        while (crowded() && height < 620) {
+            height += 40;
+            ry += 20;
+            angles = ringAngles(total, rx, ry);
+        }
+        stage.style.setProperty('--stage-h', height + 'px');
+        stage.classList.toggle('is-packed', crowded());
+    }
     stage.style.setProperty('--ring-rx', rx.toFixed(1) + 'px');
     stage.style.setProperty('--ring-ry', ry.toFixed(1) + 'px');
-    const angles = ringAngles(total, rx, ry);
 
     const mine = seats.findIndex(seat => Number(seat.dataset.participantId) === myParticipantId);
     const offset = mine < 0 ? 0 : mine;
@@ -535,22 +552,27 @@ function renderParticipant(participant) {
     syncTableMarks();
 }
 
-function renderActiveIssue(issue) {
+function renderActiveIssue(issue, finished = null) {
     const display = document.getElementById('active-issue-display');
-    display.replaceChildren();
-    const status = document.createElement('div');
-    status.className = 'round-status' + (votingStatus === 'revealed' ? ' is-revealed' : '');
-    const dot = document.createElement('span');
-    dot.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.id = 'round-label';
-    label.textContent = votingStatus === 'revealed' ? 'Votos revelados' : issue ? 'Votación abierta' : 'Estimación libre';
-    status.append(dot, label);
-    const title = document.createElement('h1');
-    title.textContent = issue ? issue.title : 'Esperando una historia';
-    const description = document.createElement('p');
-    description.textContent = issue ? issue.description : 'El facilitador seleccionará la siguiente historia a estimar.';
-    display.append(status, title, description);
+    display.querySelector('.round-status').classList.toggle('is-revealed', votingStatus === 'revealed');
+    display.querySelector('#round-label').textContent = votingStatus === 'revealed' ? 'Votos revelados' : 'Votación abierta';
+    display.querySelector('h1').textContent = issue ? issue.title : 'Estimación libre';
+    const hint = isFacilitator ? 'Vota directamente o añade una historia para organizar la sesión.'
+        : 'Elige una carta para votar sin una historia activa.';
+    display.querySelector('p').textContent = issue ? issue.description : hint;
+    document.querySelectorAll('.room-issue').forEach(item => {
+        const id = Number(item.dataset.issueId);
+        const active = id === issue?.id;
+        item.classList.toggle('is-active', active);
+        const label = item.querySelector('small');
+        if (id === finished?.id) {
+            item.dataset.state = 'estimated';
+            label.textContent = 'Estimado · ' + finished.final_result;
+            item.querySelector('[data-activate-issue]')?.remove();
+        } else if (item.dataset.state !== 'estimated') {
+            label.textContent = active ? 'En estimación' : 'Pendiente';
+        }
+    });
 }
 
 /* The round result is the emotional peak: a figure, a range, a verdict and the
@@ -1094,7 +1116,12 @@ function playReveal(participants, results) {
 function connect() {
     ws = new WebSocket(wsUrl);
     const status = document.getElementById('ws-status');
-    ws.onopen = () => { status.classList.add('is-live'); status.title = 'Conectado'; status.querySelector('.connection-label').textContent = 'En vivo'; };
+    function setConnection(label, live = false) {
+        status.classList.toggle('is-live', live);
+        status.title = live ? 'Conectado' : label;
+        status.querySelector('.connection-label').textContent = label;
+    }
+    ws.onopen = () => setConnection('En vivo', true);
     ws.onmessage = event => {
         const data = JSON.parse(event.data);
         if (data.type === 'room.state') {
@@ -1178,18 +1205,17 @@ function connect() {
             myCurrentVote = null;
             setResults(null);
             const label = document.getElementById('round-label');
-            if (label) label.textContent = currentIssue ? 'Votación abierta' : 'Estimación libre';
+            if (label) label.textContent = 'Votación abierta';
             const status = document.querySelector('.round-status');
             if (status) status.classList.remove('is-revealed');
             updateControls(currentIssue);
         } else if (data.type === 'issue.activated') {
             currentIssue = data.issue;
             renderActiveIssue(data.issue);
-            document.querySelectorAll('.room-issue').forEach(item => item.classList.toggle('is-active', Number(item.dataset.issueId) === data.issue.id));
             updateControls(data.issue);
         } else if (data.type === 'issue.finished') {
             currentIssue = null;
-            renderActiveIssue(null);
+            renderActiveIssue(null, data.issue);
             updateControls(false);
         } else if (data.type === 'room.closed') {
             /* El facilitador cerró la sala. Recargar deja que la vista decida qué ve
@@ -1203,16 +1229,13 @@ function connect() {
         }
     };
     ws.onclose = event => {
-        status.classList.remove('is-live');
         /* 4403 es «este socket no te corresponde»: lo manda el consumer cuando ya
            no estás en la mesa. Reintentar sería golpear la puerta cada dos segundos. */
         if (wasRemoved || event.code === 4403) {
-            status.title = 'Fuera de la sala';
-            status.querySelector('.connection-label').textContent = 'Fuera de la sala';
+            setConnection('Fuera de la sala');
             return;
         }
-        status.title = 'Reconectando';
-        status.querySelector('.connection-label').textContent = 'Reconectando';
+        setConnection('Reconectando');
         window.setTimeout(connect, 2000);
     };
 }

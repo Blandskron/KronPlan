@@ -37,9 +37,10 @@ Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y co
 ## 4. Arquitectura de Información e Interfaz (Sala)
 
 ### Layout Principal
-- **Header**: Nombre de la sala, enlace rápido para copiar, estado de conexión.
-- **Sidebar (o panel superior/izquierdo)**: Lista de Issues/Tareas.
-- **Centro (Mesa)**: Área principal con la historia actual, estado ("Votando...", "Resultados"), y avatares/nombres de participantes con sus estados de voto (pensando / votó / [Valor]).
+- La cabecera muestra la sala, la acción **Compartir** y el estado de la conexión en texto.
+- La lista de historias señala cuál está en estimación y muestra el resultado al finalizarla.
+- La mesa muestra la historia activa o **Estimación libre** y el recuento de votos. Antes de revelar, cada participante solo ve si los demás ya votaron.
+- Los asientos se distribuyen en anillo. Si el espacio disponible impide separarlos, pasan a filas. En móvil se recorren horizontalmente.
 - **Bottom (Baraja)**: Cartas grandes y accesibles. Por defecto ocho —`0, 1, 2, 3, 5, 8, 13, ?`—; el facilitador las amplía a `0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ?, ☕` con el interruptor «Baraja larga». Trece cartas en un teléfono se recorren de lado.
 - **Controles de Facilitador**: **Revelar votos** y **Nueva ronda**.
 
