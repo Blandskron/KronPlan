@@ -14,7 +14,7 @@ Este documento registra decisiones técnicas y de diseño importantes que impact
 
 **Consecuencias:**
 - La experiencia inicial podría parecer tradicional, pero se compensará con interactividad incremental (WebSockets/HTMX).
-- Mayor dependencia en la redención de plantillas en el servidor.
+- Mayor dependencia en la renderización de plantillas en el servidor.
 
 ---
 
@@ -27,7 +27,7 @@ Este documento registra decisiones técnicas y de diseño importantes que impact
 **Motivo:** Una aplicación de Planning Poker pierde su utilidad si la mesa requiere F5/recargar para ver los votos de los demás. Requerimos notificaciones push desde el backend a todos los clientes de una sala concurrentemente con latencia baja.
 
 **Consecuencias:**
-- Requiere correr ASGI (como Daphane o Uvicorn) en lugar del tradicional WSGI en producción.
+- Requiere correr ASGI (como Daphne o Uvicorn) en lugar del tradicional WSGI en producción.
 - Añade Redis a la matriz de dependencias e infraestructura.
 
 ---
@@ -112,7 +112,7 @@ panel de administración: una persona con controles y el resto esperando.
 
 ## ADR-006 — Capa de tokens semánticos y carcasa de aplicación en móvil
 
-**Estado:** Aceptado. La evolución se documenta en ADR-009 y en la [guía de diseño](KDS.md). Las fuentes se sirven ahora desde el propio proyecto.
+**Estado:** Aceptado. Los valores vigentes de marca y tipografía están en la [guía de diseño](KDS.md).
 
 **Decisión:** Desacoplar los componentes visuales mediante una capa de tokens semánticos
 (`--surface`, `--accent`, `--felt`, `--radius-*`…) y hacer que por debajo de 821px la interfaz
@@ -143,8 +143,7 @@ tokens, sin tocar la geometría de la mesa verificada al píxel por los tests de
   derivan su tinta de sí mismas, nunca del tema. Ver `docs/PRODUCT.md`.
 - El paño de la mesa se mantiene oscuro en ambos temas. Los asientos siempre caen sobre él, así
   que la paleta de asientos tampoco cambia con el tema.
-- Las fuentes se cargan desde Google Fonts con la familia del sistema como respaldo. Si no
-  cargan, el texto se dibuja con la pila de respaldo y nada se descoloca.
+- Las fuentes se sirven desde el propio proyecto con la familia del sistema como respaldo.
 - El tema oscuro es la lectura canónica del producto. El claro se mantiene, y la preferencia del
   usuario sigue mandando sobre la del sistema.
 - En móvil aparecen dos elementos anclados que antes no existían —la barra de pestañas y la
@@ -274,41 +273,33 @@ que el ADR anterior evitó para no tocar una geometría verificada al píxel.
 
 ---
 
-## ADR-009 — Evolución a KronPlan (ecosistema BLANDSKRON) e incorporación de skills de diseño
+## ADR-009 — Evolución a KronPlan e incorporación de skills de diseño
 
-**Estado:** Aceptado en su contexto original. La paleta y la tipografía de esta decisión fueron sustituidas por el [contrato de diseño vigente](KDS.md).
-
-**Contexto:** Planning Pocket pasa a denominarse oficialmente **KronPlan — Agile Planning & Estimation** (*Plan together. Build better.* · *Open Source · By BLANDSKRON*), integrándose en el ecosistema open source de BLANDSKRON (`blandskron.cl` / `Blandskron/blandskronSPA`). La paleta heredada previa (rosa `#ed117b` sobre azul `#202b70`, tipografía Manrope + Inter) no reflejaba la identidad propia del ecosistema KRON ni de BLANDSKRON (violeta/índigo/cian sobre obsidiana, con `JetBrains Mono` como sello técnico).
+**Estado:** Aceptado. La paleta y la tipografía que propuso fueron sustituidas por el
+[contrato de diseño vigente](KDS.md); siguen en vigor el nombre y la skill.
 
 **Decisión:**
 
-1. **Identidad y sistema de diseño KronPlan (`--kp-*`):** Reemplazar la paleta heredada por un sistema de diseño original para KronPlan alineado con el ADN de BLANDSKRON:
-   - Colores de marca: Agile Violet `#A78BFA`, Planning Purple `#7C3AED`, Collaboration Indigo `#6366F1`, Velocity Cyan `#22D3EE` y Soft Lavender `#DDD6FE`, sobre neutros oscuros (`#0D1020`, `#17182D`, `#211F38`, `#34314D`) y superficie clara (`#F5F7FB`).
-   - Tipografías: **Sora** (display/títulos), **Inter** (interfaz/cuerpo) y **JetBrains Mono** (cartas, códigos de sala y cifras tabulares), con respaldo del sistema.
-   - Forma y movimiento: escala base de 4 px, radios de 8/12/16/24 px (manteniendo píldoras en acciones clave donde convenga), iconografía Lucide SVG, microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
-   - **Tema de 3 estados:** `dark` como lectura canónica por defecto, `light` y `system`, con lectura retrocompatible de preferencias almacenadas previamente bajo `planning-pocket-*`.
-2. **Ajustes obligatorios tras revalidación WCAG 2.2 AA:**
-   - `#7C3AED` no alcanza 4,5:1 como texto sobre fondos oscuros (`2,80–3,31:1`), por lo que se reserva para fondos de botón primario con texto `#FFFFFF` (`5,70:1`), bordes e íconos; el texto interactivo en oscuro usa `#A78BFA` (`5,86–6,94:1`).
-   - `#EF4444` cae a `4,23:1` sobre `#211F38`: el texto de error sobre superficies oscuras elevadas usa `#F87171` y en modo claro `#DC2626` (`4,50–4,83:1`).
-   - `#64748B` cae por debajo de `4,5:1` en texto normal tanto en oscuro (`3,35–3,97:1`) como en `#F5F7FB` (`4,44:1`): los textos inactivos usan `#94A3B8` en oscuro y `#475569` en claro, conservando `#64748B` para puntos/bordes.
-   - En modo claro, los acentos y semánticos de texto se mapean a variantes profundas verificadas AA (`#6D28D9`, `#4F46E5`, `#0E7490`, `#15803D`, `#B45309`, `#DC2626`, `#0369A1`, `#0F766E`), manteniendo la invariante de las tres superficies fijas de ADR-006 (cara de la carta, panel de marca oscuro y paño de la mesa).
-3. **Arquitectura nativa conservada:** Todo el frontend se consolida con Django Templates, HTML, CSS y Vanilla JS + WebSockets (ADR-001, ADR-002, ADR-003). No se introducen frameworks SPA ni dependencias de build en runtime. Se preservan todos los modelos, rutas (`/p/<public_id>/`), contratos WebSocket, CSP con *nonce* y garantías de privacidad de votos pre-reveal.
-4. **Incorporación auditada de la skill `ui-ux-pro-max`:** Se incorpora en `.agents/skills/ui-ux-pro-max/` (fijada al commit `8db36338810d` de `nextlevelbuilder/ui-ux-pro-max-skill`, licencia MIT) tras auditar que sus 6 scripts Python usan solo biblioteca estándar, operan offline sobre CSV/JSON locales y carecen de ejecución dinámica o red.
+1. Planning Pocket pasa a llamarse **KronPlan** dentro del ecosistema open source de
+   Blandskron, sin romper instalaciones, enlaces (`/p/<public_id>/`), sesiones ni la
+   preferencia de tema guardada bajo `planning-pocket-*`.
+2. El frontend sigue en Django Templates, HTML, CSS y JavaScript nativo con WebSockets
+   (ADR-001 a ADR-003). No entran frameworks SPA ni dependencias de build en runtime.
+3. Se incorpora la skill `ui-ux-pro-max` en `.agents/skills/ui-ux-pro-max/`, fijada al
+   commit `8db36338810d` de `nextlevelbuilder/ui-ux-pro-max-skill` con licencia MIT. Se
+   auditaron sus seis scripts Python: solo biblioteca estándar, sin red, sin `subprocess`,
+   `eval`, `exec` ni importación dinámica. Se excluyeron los tests del upstream y se
+   conservó íntegro `data/` para que `scripts/validate_data.py` valide el catálogo.
 
-**Consecuencias:**
-- Unifica la marca visual entre `blandskron.cl` y KronPlan sin romper compatibilidad con instalaciones, enlaces ni sesiones existentes.
-- Excluye `.agents/` de Ruff y Pytest en `pyproject.toml` para no contaminar la validación del proyecto Django.
-- Valida la transición completa con gates de `pytest`, Playwright E2E, `axe-core` (WCAG 2.2 AA) y Lighthouse.
+**Consecuencias:** `.agents/` queda fuera de Ruff y Pytest en `pyproject.toml`.
 
 ## ADR-010 — Integración de KronPlan en develop
 
 Solicitada por el propietario el 15-12-2026. Responsable de sincronización y control de excepciones: Blandskron, mantenedor del repositorio. Revisar el 15-03-2027 o antes si cambia el modelo de entrega.
 
-BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING. KP-10 debe alinear los textos y automatizaciones.
+BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING.
 
 1. main sigue siendo la base de entrega. Inicializar develop una sola vez desde origin/main validada. Verificar árbol limpio, fetch y divergencia antes de crear tipo/kp-id-slug desde origin/develop. Nunca reinicializar permanentes.
 2. PR temporal → develop por squash convencional con coautoría conservada. Adoptar perfil B por la revisión humana ya exigida. Requerir al menos una aprobación independiente vigente, conversaciones resueltas y CI verde sobre la versión integrable. Sin evidencia, mantener borrador. No sustituir revisión humana por IA.
 3. PR develop → main mediante merge commit para conservar la ascendencia de cada lote y evitar repetir cambios tras un squash. Permitir esta excepción de topología en las reglas de historial. Tras promover, verificar que la punta promovida sea ancestro de main. Para sincronizar, PR main → develop con merge commit si hay cambios exclusivos o se necesita incorporar el merge de promoción. No encadenar sincronizaciones por commits de unión vacíos. Resolver conflictos en rama temporal con revisión nueva.
 4. Sin push directo de cambios, force push ni eliminación de permanentes. Proteger ambas antes de automatizar limpieza. Release solo con autorización separada, tag anotado de SHA validado de main, versión, changelog, CI y rollback probado. Ante fallo detener promoción y revertir por PR.
-
-Situación inicial: GitHub admite squash y merge commit, main sin protección y borrado automático desactivado. CI solo cubre push y PR a main. Release valida tag, versión, notas y CI pero falta demostrar pertenencia a main. El anexo aún carece de sus doce skills, rutas, manifest y pruebas de adopción. Mantener bloqueada la integración hasta verificar controles aplicables.

@@ -168,18 +168,9 @@ Números: `MAYOR` cuando rompes el protocolo WebSocket o la configuración de de
 
 ## Proteger main y develop
 
-La protección de rama es un ajuste del repositorio, no un archivo, así que no viaja en el
-repo. La configuración que corresponde a este flujo, en *Settings → Branches para ambas ramas*:
-
-- Require a pull request before merging (1 aprobación)
-- Require status checks to pass → **`CI`** (el job agregador de `ci.yml`; apuntar a ese en
-  vez de a los jobs técnicos evita tener que mantener la lista a mano)
-- Exigir también **G4** como check independiente para PR listas
-- Require branches to be up to date before merging
-- Require conversation resolution before merging
-- Bloquear force push y borrado, invalidar aprobaciones obsoletas y proteger tags de versión.
-- Permitir merge commits para promoción y sincronización. Evitar borrado automático de develop.
-- Aplicar reglas remotas solo con autorización separada y comprobarlas en GitHub.
+La protección es un ajuste del repositorio, no un archivo. El estado objetivo y el
+procedimiento de activación están en [PROTECTIONS.md](docs/engineering/PROTECTIONS.md).
+Se aplica solo con autorización separada.
 
 ## Reportar un fallo de seguridad
 

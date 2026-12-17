@@ -4,21 +4,19 @@ Cada fila KP indica una rama y una PR homónima a develop salvo la promoción. D
 
 Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentación comprobar enlaces y render. En gobierno simular aceptación y rechazo sin cambios destructivos. En toda UI adjuntar antes/después en ambos temas a 390 y 1440 px, comprobar sistema y persistencia sin destello, teclado, foco, WCAG 2.2 AA, zoom, textos largos, overflow, movimiento reducido, errores, modales y deshabilitados aplicables. Retirar CSS sustituido y revisar diferencias sin regenerar referencias a ciegas. En sala ejecutar e2e y verificar permisos y privacidad en dos sesiones. Revertir cada unidad por PR recuperando lo indicado.
 
-
 ## Fase 1 · Flujo y gobierno
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 11 | chore/kp-11-protecciones | 10 | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
-| 15 | test/kp-15-adopcion | 11,13,14 | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
+| 11 | chore/kp-11-protecciones | — | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
+| 15 | test/kp-15-adopcion | 11 | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
 
 ## Fase 4 · Pantallas
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 51 | feature/kp-51-limites | 45 | close_room_confirm, room_closed, room_full y room_removed. Borrar la rama temporal al integrar su PR en develop, nunca main ni develop | Confirmar cierre, capacidad y veto con socket 4403. Verificar en GitHub el borrado tras integrar y que la promoción conserva develop | Reingreso indebido o borrado indebido, recuperar vistas o restaurar la rama desde el SHA de la PR |
-| 52 | feature/kp-52-errores | 40 | 404.html y 500.html | Simular errores sin DEBUG, conservar códigos y navegación | Fallo recursivo, restaurar HTML |
-| 53 | docs/kp-53-showcase | 41,49,50,51,52 | Revalidar index.html, README, guías y capturas tras renovar las pantallas | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
+| 52 | feature/kp-52-errores | — | 404.html y 500.html | Simular errores sin DEBUG, conservar códigos y navegación | Fallo recursivo, restaurar HTML |
+| 53 | docs/kp-53-showcase | 52 | Revalidar index.html, README, guías y capturas tras renovar las pantallas | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
 | 54 | docs/kp-54-video | 53 | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |
 
 ## Fase 5 · QA y promoción
@@ -27,4 +25,4 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 |---|---|---|---|---|---|
 | 55 | test/kp-55-integral | 15,54 | rooms/tests, Playwright y docs/TESTING | ASGI multisesión desde creación hasta reconexión, reveal y reset, sin votos ajenos en DOM ni frames previos, contraste y Lighthouse público ≥95 rendimiento y 100 accesibilidad, prácticas y SEO | Regresión, revertir unidad causante |
 | 56 | chore/kp-56-candidato | 55 | CHANGELOG, pyproject y guías | CI verde, hashes, humo y recuperación probada, aprobación humana | Inconsistencia, retirar candidato |
-| 57 | develop | 56 | PR develop → main | Revisar SHA, merge commit autorizado, CI de main y sincronización sin publicar release | Fallo, parar promoción y revertir vía PR |
+| 57 | develop | 56 | PR develop → main | Revisar SHA, merge commit autorizado, CI de main, sincronización sin publicar release y que develop sigue existiendo tras la promoción | Fallo, parar promoción y revertir vía PR |
