@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from rooms.models import PokerRoom
+
 User = get_user_model()
 
 class AccountsTests(TestCase):
@@ -23,8 +25,27 @@ class AccountsTests(TestCase):
         self.client.login(username=self.username, password=self.password)
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Tus salas")
+        self.assertContains(response, "Crear mi primera sala")
         self.assertContains(response, self.username)
+
+    def test_dashboard_filters_only_owned_rooms(self):
+        self.client.force_login(self.user)
+        active = PokerRoom.objects.create(owner=self.user, name="X" * 100)
+        closed = PokerRoom.objects.create(owner=self.user, name="Anterior", status="closed")
+        other = PokerRoom.objects.create(owner=User.objects.create_user("other"), name="Privada")
+        for state, expected in [("activas", [active]), ("cerradas", [closed]),
+                                ("invalid", [closed, active]), ("", [closed, active])]:
+            with self.subTest(state=state):
+                response = self.client.get(reverse("dashboard"), {"estado": state})
+                self.assertEqual(list(response.context["rooms"]), expected)
+                self.assertNotContains(response, other.public_id)
+                for room in expected:
+                    self.assertContains(response, reverse("room_detail", args=[room.public_id]))
+                    self.assertContains(response, room.name)
+        closed.delete()
+        response = self.client.get(reverse("dashboard"), {"estado": "cerradas"})
+        self.assertContains(response, "No hay salas cerradas")
+        self.assertContains(response, "Ver todas las salas")
 
     def test_login_valid(self):
         response = self.client.post(reverse('login'), {

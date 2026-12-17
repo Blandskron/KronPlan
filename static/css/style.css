@@ -262,26 +262,48 @@ input:focus, textarea:focus, select:focus { border-color: var(--focus); backgrou
 .page-heading { margin-bottom: clamp(2rem, 6vw, 4.25rem); display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
 .page-heading h1 { margin-bottom: 0.55rem; }
 .page-heading p { max-width: 550px; margin-bottom: 0; color: var(--muted); }
-.room-collection { padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--kron-shadow); }
-.section-heading { margin-bottom: 1.2rem; display: flex; align-items: center; justify-content: space-between; }
-.section-heading h2 { margin-bottom: 0.25rem; font-size: 1.15rem; }
-.section-heading p { margin: 0; color: var(--muted); font-size: 0.76rem; }
-.dashboard-room-grid { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; list-style: none; }
-.dashboard-room-card { min-height: 132px; padding: 1.1rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); background: var(--surface-raised); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-mid) var(--ease), transform var(--dur-mid) var(--ease); }
-.dashboard-room-card:hover { border-color: color-mix(in srgb, var(--brand) 55%, var(--border)); transform: translateY(-3px); }
-.mini-card-stack { position: relative; display: grid; place-items: center; width: 52px; height: 72px; border: 1px solid var(--brand); border-radius: var(--radius-md); color: #FFFFFF; background: var(--card-back); box-shadow: var(--kron-shadow); font-family: var(--font-mono); font-size: 1.15rem; font-weight: 850; }
-.mini-card-stack::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 8px; }
-.mini-card-stack span { z-index: 1; }
-.dashboard-room-main { min-width: 0; display: grid; justify-items: start; }
-.dashboard-room-main strong { width: 100%; margin: 0.48rem 0 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
-.dashboard-room-main small { color: var(--muted); font-size: 0.72rem; }
-.status-pill { padding: 0.22rem 0.55rem; display: inline-flex; align-items: center; gap: 0.32rem; border-radius: var(--radius-pill); font-size: 0.65rem; font-weight: 780; }
+.room-filters {
+  display: flex; flex-wrap: wrap; gap: .25rem;
+  margin-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+}
+.room-filters a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 48px; padding: .5rem 1rem; border-bottom: 3px solid transparent;
+  text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 650;
+}
+.room-filters a:hover { background: var(--surface-hover); color: var(--text); }
+.room-filters [aria-current] { color: var(--accent); border-color: currentColor; }
+.room-filters span {
+  padding: .1rem .45rem; border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--text); font: .8rem var(--font-mono);
+}
+.dashboard-room-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem; margin: 0; padding: 0; list-style: none;
+}
+.dashboard-room-card {
+  display: grid; grid-template-rows: auto 1fr auto; gap: 1.25rem;
+  height: 100%; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); background: var(--surface-raised);
+  color: var(--text); text-decoration: none; overflow-wrap: anywhere;
+}
+.dashboard-room-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+.dashboard-room-card strong { font-size: 1.25rem; letter-spacing: -.025em; line-height: 1.3; }
+.room-card-line {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem; color: var(--muted); font-size: .8125rem;
+}
+.room-card-line code { font-family: var(--font-mono); }
+.room-card-line:last-child { padding-top: 1rem; border-top: 1px solid var(--border); }
+.room-action { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); font-weight: 700; }
+@media (max-width: 540px) {
+  .room-filters a { flex: 1; padding-inline: .15rem; font-size: .8125rem; gap: .2rem; }
+  .room-filters span { padding-inline: .25rem; }
+}
+.status-pill { padding: 0.22rem 0.55rem; display: inline-flex; align-items: center; gap: 0.32rem; border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 700; }
 .status-pill span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .status-pill.is-active { color: var(--success); background: var(--success-soft); }
 .status-pill.is-closed { color: var(--muted); background: var(--surface-hover); }
-.dashboard-room-meta { display: grid; justify-items: end; align-self: stretch; align-content: space-between; }
-.dashboard-room-meta code { color: var(--muted); font-family: var(--font-mono); font-size: 0.65rem; }
-.card-arrow { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--accent); background: var(--accent-soft); font-size: 1.05rem; }
 .empty-state { padding: clamp(2.5rem, 7vw, 5.5rem) 1rem; display: grid; justify-items: center; text-align: center; }
 .empty-card { width: 66px; height: 90px; margin-bottom: 1.4rem; display: grid; place-items: center; border: 2px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--muted); font-family: var(--font-mono); font-size: 1.4rem; transform: rotate(4deg); }
 .empty-state h3 { margin-bottom: 0.55rem; }
@@ -696,7 +718,6 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
   .site-header { gap: 0.5rem; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 1.2rem; }
   .page-heading .button { width: 100%; }
-  .dashboard-room-grid { grid-template-columns: 1fr; }
   .room-shell { width: min(100% - 1rem, 1540px); padding-top: 0.65rem; }
   .room-brand { flex: 1 1 100%; }
   /* Six controls live here now, not two: without wrapping the row runs a few
@@ -751,9 +772,6 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
 @media (max-width: 460px) {
   .page-shell { width: min(100% - 1rem, var(--content)); }
   .room-shell { width: calc(100% - 0.75rem); }
-  .dashboard-room-card { grid-template-columns: auto minmax(0, 1fr); min-height: 118px; gap: 0.8rem; }
-  .dashboard-room-meta { display: none; }
-  .mini-card-stack { width: 46px; height: 64px; }
   .form-card-content, .auth-form-wrap { padding: 1.4rem; }
   .form-card-visual, .join-table-preview { min-height: 220px; }
   .connection-state { font-size: 0.66rem; }
@@ -987,12 +1005,6 @@ button, .button, .nav-link, .tab-item, .poker-card, .room-button, .room-switch,
 .landing-flow h3 { font-size: 1rem; margin: 0.25rem 0 0.5rem; }
 .landing-flow p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin: 0; }
 
-.dashboard-bento { margin-bottom: 1.4rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.bento-stat { padding: 1.15rem 1.35rem; display: grid; gap: 0.3rem; }
-.bento-stat-label { color: var(--muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.bento-stat-value { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
-.bento-stat-value.is-active { color: var(--success); }
-.bento-stat-value.is-closed { color: var(--inactive); }
 
 .poker-card[data-card="?"] { border-style: dashed; }
 
@@ -1001,8 +1013,6 @@ button, .button, .nav-link, .tab-item, .poker-card, .room-button, .room-switch,
   .landing-flow ol { grid-template-columns: 1fr; gap: 1.25rem; }
 }
 @media (max-width: 700px) {
-  .dashboard-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
-  .bento-stat { padding: 0.85rem; }
   .landing-shell { gap: 1.5rem; }
   .landing-lead { font-size: 1rem; line-height: 1.5; }
   .sample-table { padding-block: 1.8rem; margin-block: 1rem; }

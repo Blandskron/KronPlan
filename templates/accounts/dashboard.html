@@ -3,54 +3,58 @@
 {% block content %}
 <section class="page-heading">
     <div>
-        <span class="eyebrow">Workspace ágil</span>
         <h1>Mis salas</h1>
-        <p>Retoma una sesión en curso o prepara una mesa nueva para estimar con tu equipo.</p>
+        <p>Retoma una estimación o consulta las sesiones cerradas.</p>
     </div>
+    {% if has_rooms %}
     <a href="{% url 'create_room' %}" class="button button-primary">
         <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg>
         Nueva sala
     </a>
-</section>
-
-<section class="kp-bento dashboard-bento" aria-label="Resumen de sesiones">
-    <article class="kp-glass bento-stat">
-        <span class="bento-stat-label">Total de salas</span>
-        <strong class="bento-stat-value">{{ rooms|length }}</strong>
-    </article>
-    <article class="kp-glass bento-stat">
-        <span class="bento-stat-label">Sesiones activas</span>
-        <strong class="bento-stat-value is-active">{{ active_count }}</strong>
-    </article>
-    <article class="kp-glass bento-stat">
-        <span class="bento-stat-label">Sesiones cerradas</span>
-        <strong class="bento-stat-value is-closed">{{ closed_count }}</strong>
-    </article>
-</section>
-
-<section class="room-collection" aria-labelledby="rooms-heading">
-    <div class="section-heading">
-        <div>
-            <h2 id="rooms-heading">Tus salas</h2>
-            <p>{{ rooms|length }} sesión{{ rooms|length|pluralize:"es" }} en total</p>
-        </div>
-    </div>
-    {% if rooms %}
-        <ul class="dashboard-room-grid">
-            {% for room in rooms %}
-                <li><a class="dashboard-room-card" href="{% url 'room_detail' room.public_id %}">
-                    <span class="mini-card-stack" aria-hidden="true"><span>{{ forloop.counter }}</span></span>
-                    <span class="dashboard-room-main">
-                        <span class="status-pill {% if room.status == 'active' %}is-active{% else %}is-closed{% endif %}"><span></span>{% if room.status == 'active' %}Activa{% else %}Cerrada{% endif %}</span>
-                        <strong>{{ room.name }}</strong><small>Creada el {{ room.created_at|date:"d/m/Y" }}</small>
-                    </span>
-                    <span class="dashboard-room-meta"><code>{{ room.public_id }}</code><span class="card-arrow" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-arrow-right"></use></svg></span></span>
-                </a></li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        {% url 'create_room' as create_url %}
-        {% include "partials/_notice.html" with empty=True title="Tu primera mesa está a una carta" message="Crea una sala, comparte el enlace y empieza a estimar sin configurar nada más." url=create_url action="Crear mi primera sala" only %}
     {% endif %}
 </section>
+
+{% if has_rooms %}
+<nav class="room-filters" aria-label="Filtrar salas por estado">
+    {% for key, label, count in filters %}
+        <a href="{% if key %}?estado={{ key }}{% else %}{% url 'dashboard' %}{% endif %}"{% if state == key %} aria-current="page"{% endif %}>
+            {{ label }} <span>{{ count }}</span>
+        </a>
+    {% endfor %}
+</nav>
+{% endif %}
+{% if rooms %}
+<ul class="dashboard-room-grid" aria-label="Tus salas">
+    {% for room in rooms %}
+    <li>
+        <a class="dashboard-room-card" href="{% url 'room_detail' room.public_id %}">
+            <span class="room-card-line">
+                {% if room.status == 'active' %}
+                <span class="status-pill is-active"><span></span>Activa</span>
+                {% else %}
+                <span class="status-pill is-closed">Cerrada</span>
+                {% endif %}
+                <code>{{ room.public_id }}</code>
+            </span>
+            <strong>{{ room.name }}</strong>
+            <span class="room-card-line">
+                <time datetime="{{ room.created_at|date:'c' }}">Creada el {{ room.created_at|date:"d/m/Y" }}</time>
+                <span class="room-action">
+                    {% if room.status == 'active' %}Entrar{% else %}Consultar{% endif %}
+                    <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </span>
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% elif has_rooms %}
+    <div class="empty-state">
+        <h2>No hay salas {{ state }}</h2>
+        <a class="button button-primary" href="{% url 'dashboard' %}">Ver todas las salas</a>
+    </div>
+{% else %}
+    {% url 'create_room' as create_url %}
+    {% include "partials/_notice.html" with empty=True title="Crea tu primera sala" message="Comparte el enlace con tu equipo para empezar a estimar." url=create_url action="Crear mi primera sala" only %}
+{% endif %}
 {% endblock %}
