@@ -72,8 +72,13 @@ Por debajo de 821px la interfaz deja de comportarse como una página y pasa a co
 aplicación. Ver `docs/ROOM_VISUAL_DESIGN.md` para el detalle de la sala; en resumen:
 
 - Barra superior fija y compacta con la identidad y el tema, respetando `env(safe-area-inset-top)`.
-- **Barra de pestañas inferior** con los destinos de la app. Antes los enlaces del encabezado
-  simplemente desaparecían en pantalla pequeña y no reaparecían en ningún sitio: el usuario de
-  teléfono se quedaba sin crear sala ni cerrar sesión.
+- La cabecera y las pestañas comparten destinos. Hasta 820 px se usa la barra inferior.
+  Los visitantes tienen Inicio, Ingresar y Crear cuenta. Con sesión se muestran Mis salas,
+  Nueva sala y Salir. La salida requiere POST y CSRF. La página actual lleva subrayado y
+  `aria-current="page"`. El enlace de salto lleva directamente al contenido.
+- El icono de tema recorre los tres modos. El selector nativo permite elegir directamente
+  Claro, Oscuro o Sistema. Ambos conservan la misma preferencia al navegar.
+- El pie enlaza al código fuente sin enviar la URL de origen. Se oculta en la mesa
+  hasta 700 px para dejar espacio a la baraja.
 - En la sala, la baraja se ancla encima de la barra de pestañas inferior, reservando la suma de ambas alturas para votar con un solo toque sin perder la navegación.
 - `100dvh` en lugar de `100vh`, y `env(safe-area-inset-*)` en todo lo anclado.

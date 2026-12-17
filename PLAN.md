@@ -26,7 +26,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 40 | feature/kp-40-navegacion | 30,31 | Cabecera, pie, pestañas y selector en base | Acceso y salida con teclado y áreas seguras | Solape, recuperar carcasa |
 | 41 | feature/kp-41-landing | 40 | landing.html | CTA conduce al flujo correcto por sesión | Enlace roto, recuperar portada |
 | 42 | feature/kp-42-acceso | 40 | registration/login y register | Crear cuenta, validar errores y entrar | Bloqueo, restaurar formularios |
 | 43 | feature/kp-43-panel | 42 | accounts/dashboard | Lista vacía, activa e histórica navegable | Pérdida de acceso, restaurar lista |
