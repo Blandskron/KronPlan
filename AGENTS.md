@@ -70,7 +70,8 @@ Al finalizar una unidad lógica y verificable, o al finalizar la fase actual. Nu
 
 Aplica [CONTRIBUTING.md](CONTRIBUTING.md) antes de editar. Verifica tarea, árbol y remoto.
 Crea tipo/id-slug desde origin/develop actualizado. Abre PR a develop con squash convencional.
-Conserva `Co-authored-by: Codex <codex@openai.com>` en commits asistidos y squash.
+En commits asistidos añade el `Co-authored-by` del asistente que participó y
+consérvalo en el squash. Nunca atribuyas coautoría a un asistente que no intervino.
 Solo promueve por PR interna develop → main con merge commit. Sincroniza cambios exclusivos
 de main por PR inversa. Exige CI verde, conversaciones resueltas y aprobación humana
 independiente vigente. Nunca simules revisión, reescribas o borres permanentes ni publiques
