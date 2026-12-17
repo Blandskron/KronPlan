@@ -13,7 +13,16 @@ def test_readme_and_gallery_assets():
     for target in re.findall(r"\]\(([^)]+)\)", (ROOT / "README.md").read_text(encoding="utf8")):
         if not target.startswith(("http:", "https:", "#")):
             assert (ROOT / target).exists(), target
-    for view in ("inicio", "registro", "crear", "invitacion", "salas", "votacion", "resultados"):
+    for view in (
+        "inicio",
+        "acceso",
+        "registro",
+        "crear",
+        "invitacion",
+        "salas",
+        "votacion",
+        "resultados",
+    ):
         for theme in ("dark", "light"):
             for width in (390, 1440):
                 image = ROOT / f"docs/screenshots/current/{view}-{theme}-{width}.png"

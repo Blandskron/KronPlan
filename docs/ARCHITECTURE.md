@@ -10,52 +10,53 @@ El proyecto se divide en dos aplicaciones Django:
 - **`rooms`**: Todo lo demás. Salas, enlaces públicos (`public_id`), identidades de invitados,
   issues, la máquina de estados de la votación y la capa de tiempo real.
 
-El diseño original preveía una tercera app `poker` para el núcleo del negocio. Nunca llegó a
-tener código: las reglas viven en `rooms/services.py`, que es el único lugar que decide si una
-acción es válida. La app vacía se eliminó antes de la v1.0.0 en vez de arrastrarla como
-promesa. Si el dominio crece lo bastante para justificar la separación, el corte natural sigue
-siendo `services.py`.
+La identidad autenticada pertenece a Django. El registro válido inicia sesión y abre
+**Mis salas**. El acceso usa `LoginView` y `SpanishAuthenticationForm`, que aplica los límites de
+intentos. Django valida el destino `next`. La plantilla [compartida](../templates/registration/_access.html)
+mantiene el envío POST con CSRF y funciona sin JavaScript. La salida también utiliza POST.
+
+La [guía de instalación](../README.md#instalar-kronplan) cubre SQLite y Docker Compose.
+El frontend usa plantillas, CSS y JavaScript nativo. Consulta [diseño](KDS.md),
+[pruebas](TESTING.md), [seguridad](SECURITY.md) y [decisiones](DECISIONS.md).
 
 ## 3. Límites de Responsabilidad
 - **Backend (Django)**: Valida todas las acciones, autoriza a los usuarios y mantiene el estado. Calcula resultados estadísticos y determina qué información es visible.
 - **Frontend (HTML/JS/CSS)**: Renderiza el estado proporcionado por el backend y envía intenciones de acción (ej. "quiero votar un 5"). El navegador no tiene autoridad sobre la validez del estado.
 - **Channel Layer (Redis)**: Actúa como broker de mensajes para distribuir eventos de estado a los clientes conectados vía WebSocket.
 
-## 4. Máquina de Estados (Voting Round)
-El flujo de una ronda de votación para una Issue está gobernado por estados explícitos:
+## 4. Sala, historia y votación
 
-- **`WAITING`**: Estado inicial antes de abrir la votación (o cuando se está configurando la tarea).
-- **`VOTING`**: La votación está abierta. Los participantes pueden emitir o cambiar sus votos. **Regla de privacidad activa**: Los valores de los votos de los demás participantes no se exponen; solo se comunica el evento `has_voted=true`.
-- **`REVEALED`**: El facilitador revela los votos. La ronda se cierra para nuevos votos. El backend calcula promedios y transmite los valores exactos a los clientes.
-- **`CLOSED`**: La ronda finaliza (se puede haber guardado el consenso o pasado a una nueva ronda).
+Los [modelos](../rooms/models.py) distinguen tres estados independientes.
 
-Transiciones válidas:
-- `WAITING -> VOTING` (Facilitador inicia la ronda)
-- `VOTING -> REVEALED` (Facilitador revela)
-- `REVEALED -> VOTING` / `REVEALED -> WAITING` (Facilitador reinicia la ronda)
-- `REVEALED -> CLOSED` (Se guarda estimación y se cierra)
+| Campo | Valores | Función |
+| --- | --- | --- |
+| `PokerRoom.status` | `active`, `closed` | Disponibilidad de la sala |
+| `PokerRoom.voting_status` | `voting`, `revealed` | Aceptación y visibilidad de los votos |
+| `Issue.status` | `pending`, `active`, `estimated` | Progreso de la historia |
 
-## 5. Protocolo WebSocket Inicial
-La comunicación WebSocket transmitirá principalmente actualizaciones de estado.
+Una sala nueva permite votar sin historia activa. Cada `Participant` tiene un voto actual.
+Revelar cierra la votación y permite conocer los valores. Reiniciar limpia los votos y abre
+otra ronda. El facilitador puede activar historias y guardar la estimación final.
+[Los servicios](../rooms/services.py) validan los permisos, las transiciones y la baraja.
 
-El estado de cada participante incluye `is_facilitator`. No es secreto —sus controles se
-ven— y sin él nadie en la mesa podía saber quién lleva la sala.
+## 5. Conexión y eventos WebSocket
 
-**Estructura del Mensaje Base:**
-```json
-{
-  "type": "event_type",
-  "payload": {}
-}
-```
+Daphne sirve ASGI. `AllowedHostsOriginValidator` comprueba el origen y `AuthMiddlewareStack`
+carga la sesión. [El consumidor](../rooms/consumers.py) identifica al participante en
+`/ws/room/<public_id>/` y usa el grupo `room_<public_id>`. En desarrollo local sin Redis,
+la capa de canales en memoria requiere un único proceso. Para compartir eventos entre
+procesos se usa Redis.
 
-**Eventos Clave:**
-- `participant.joined` / `participant.left`: Un usuario entra/sale de la sala.
-- `vote.changed`: Un usuario ha votado. Durante `VOTING`, el payload solo envía `{"participant_id": "123", "has_voted": true}`.
-- `round.started`: Inicia una nueva ronda.
-- `round.revealed`: Revela la ronda actual. El payload contendrá los resultados y los votos reales.
-- `round.reset`: Se reinicia la mesa.
-- `issue.selected`: El facilitador cambió la historia a estimar.
+Las acciones llevan `type` y sus parámetros en el nivel superior, por ejemplo
+`{"type":"vote.cast","value":"5"}`. El valor `null` retira un voto. El consumidor devuelve
+los errores de validación al emisor. La sesión de Django conserva la identidad del invitado
+por sala en `guest_tokens`.
+
+- `room.state` envía el estado inicial en `payload`. Durante la votación, los valores de los demás permanecen ocultos. `your_vote` restaura la selección propia al reconectar.
+- `participant.joined` y `participant.left` reflejan la primera conexión y la última desconexión del participante. `is_facilitator` identifica su rol.
+- `participant.voted` solo comunica `participant_id` y `has_voted` junto al tipo.
+- `room.reveal` genera `room.revealed` con participantes y resultados. `room.reset` genera `room.resetted`.
+- `issue.activate` e `issue.finish` producen `issue.activated` e `issue.finished` y reinician la ronda.
 - `player.hit`: Alguien lanzó un objeto a otra persona. Payload exacto:
   `{"thrower_id": 1, "target_id": 2, "item": "tomate"}`. Es cosmético y deliberadamente
   estrecho: no transporta información de voto (ver ADR-005).

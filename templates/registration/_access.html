@@ -1,0 +1,57 @@
+<section class="auth-card" aria-labelledby="access-title">
+    <div class="auth-promise">
+        <div class="auth-promise-copy">
+            <span>Planning poker</span>
+            <p>Voten en privado.<br>Revelen juntos.</p>
+        </div>
+        <div class="auth-deck" aria-hidden="true"><span>3</span><span>5</span><span>8</span></div>
+    </div>
+    <div class="auth-form-wrap">
+        <h1 id="access-title">{% if register %}Crea tu cuenta{% else %}Ingresa a KronPlan{% endif %}</h1>
+        <p>{% if register %}Crea salas e invita a tu equipo con un enlace.{% else %}Accede a tus salas y continúa la estimación.{% endif %}</p>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {% include "partials/_fields.html" with form=form only %}
+            {% if not register and next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <label class="auth-visibility" hidden>
+                <input type="checkbox" autocomplete="off">
+                {% if register %}Mostrar contraseñas{% else %}Mostrar contraseña{% endif %}
+            </label>
+            {% if register %}
+                {% include "partials/_button.html" with label="Crear cuenta" block_width=True only %}
+            {% else %}
+                {% include "partials/_button.html" with label="Ingresar" block_width=True only %}
+            {% endif %}
+        </form>
+        <p class="form-switch">
+            {% if register %}¿Ya tienes cuenta? <a href="{% url 'login' %}">Ingresar</a>
+            {% else %}¿Primera vez aquí? <a href="{% url 'register' %}">Crear cuenta</a>{% endif %}
+        </p>
+        <p class="auth-guest">
+            <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-users"></use></svg>
+            Si te invitaron, entra con el enlace de la sala sin crear una cuenta.
+        </p>
+    </div>
+</section>
+<script nonce="{{ csp_nonce }}">
+    (() => {
+        const form = document.querySelector('.auth-card form');
+        const passwords = form.querySelectorAll('input[type=password]');
+        const label = form.querySelector('.auth-visibility');
+        const toggle = label.querySelector('input');
+        label.hidden = false;
+        function syncVisibility() {
+            passwords.forEach(field => field.type = toggle.checked ? 'text' : 'password');
+        }
+        toggle.addEventListener('change', syncVisibility);
+        window.addEventListener('pagehide', () => {
+            toggle.checked = false;
+            syncVisibility();
+        });
+        const error = form.querySelector('[aria-invalid=true], [role=alert]');
+        if (error) {
+            if (!error.matches('input')) error.tabIndex = -1;
+            error.focus();
+        }
+    })();
+</script>
