@@ -1,5 +1,6 @@
 """Exercise the G4 run alignment with a Bash stand-in for gh and no credentials."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -24,6 +25,8 @@ def test_workflow_never_cancels_and_reads_gate_from_base():
     workflow = (ROOT / ".github/workflows/review.yml").read_text(encoding="utf8")
     assert "cancel-in-progress" not in workflow
     assert "ref: ${{ github.event.pull_request.base.ref }}" in workflow
+    assert "hashFiles('.github/scripts/sync-g4.sh') != ''" in workflow
+    assert "PR_NUMBER: ${{ github.event.pull_request.number }}" in workflow
     assert "actions: write" in workflow
     sync = "run: bash .github/scripts/sync-g4.sh"
     assert workflow.index("gates.py review") < workflow.index(sync)
@@ -36,18 +39,16 @@ def run(tmp_path, outcome, sha=SHA, run_id="9"):
         git = Path(shutil.which("git"))
         bash = str(next(d / "bin/bash.exe" for d in git.parents if (d / "bin/bash.exe").exists()))
     # The stub applies the script's own jq filter to canned runs and records reruns.
-    runs = " ".join(f"{r['id']}:{r['run_attempt']}:{r['conclusion']}" for r in RUNS)
+    runs = [dict(r, pull_requests=[{"number": 61}]) for r in RUNS]
+    runs.append(dict(RUNS[0], id=6, pull_requests=[{"number": 99}]))
+    payload = json.dumps({"workflow_runs": runs})
     stub = f"""
 gh() {{
     case "$*" in
         *"/rerun") echo "$*" >> calls.log ;;
         *"/runs?"*)
             local filter="${{@: -1}}"
-            for r in {runs}; do
-                IFS=: read -r id attempt conclusion <<< "$r"
-                printf '{{"workflow_runs":[{{"id":%s,"run_attempt":%s,"conclusion":"%s"}}]}}\\n' \\
-                    "$id" "$attempt" "$conclusion"
-            done | jq -r "$filter" ;;
+            echo '{payload}' | jq -r "$filter" ;;
     esac
 }}
 """
@@ -57,6 +58,7 @@ gh() {{
             **os.environ,
             "GITHUB_REPOSITORY": "Blandskron/KronPlan",
             "HEAD_SHA": sha,
+            "PR_NUMBER": "61",
             "RUN_ID": run_id,
             "OUTCOME": outcome,
         },
