@@ -639,24 +639,55 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
 
 .room-controls { position: relative; z-index: var(--z-stage-ui); min-height: 66px; padding: 0.55rem 1rem 1rem; justify-content: center; flex-wrap: wrap; gap: 0.55rem; }
 .finish-issue { width: min(100%, 280px); display: flex; gap: 0.42rem; }
-.finish-issue input { min-width: 0; min-height: 44px; padding: 0.55rem 0.62rem; }
+.finish-issue button { flex: none; white-space: nowrap; }
+.finish-issue select { flex: 1; min-width: 0; min-height: 44px; padding: 0.55rem 0.62rem; }
 
-/* The result of a round is the emotional peak; it gets a panel, not a label. */
-.round-result { position: relative; z-index: var(--z-stage-ui); margin: 0 clamp(0.75rem, 3vw, 1.75rem) 1rem; padding: 1rem 1.15rem; display: grid; gap: 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--kron-shadow); }
-.result-figures { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
-.result-figure { display: grid; }
-.result-figure strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.035em; line-height: 1.05; }
-.result-figure span { color: var(--muted); font-size: 0.6rem; font-weight: 820; letter-spacing: 0.12em; text-transform: uppercase; }
-.result-verdict { margin: 0 0 0 auto; padding: 0.35rem 0.7rem; border-radius: var(--radius-pill); font-size: 0.72rem; font-weight: 820; }
-.result-verdict.is-consensus { color: var(--consensus); background: var(--consensus-soft); }
+.round-result {
+  position: relative; z-index: var(--z-stage-ui); margin: .75rem clamp(.75rem, 3vw, 1.75rem);
+  padding: clamp(.85rem, 2vw, 1.4rem); display: grid; gap: 1rem 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-raised);
+}
+.result-heading {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid var(--border);
+}
+.result-heading h2 { margin: 0; font-size: 1.1rem; }
+.result-verdict {
+  margin: 0; padding: .35rem .65rem; border-radius: var(--radius-pill);
+  color: var(--muted); background: var(--surface); font-size: .8rem; font-weight: 750;
+}
+.result-verdict.is-consensus { color: var(--success); background: var(--success-soft); }
 .result-verdict.is-split { color: var(--accent); background: var(--accent-soft); }
-.result-bars { margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 0.4rem; min-height: 72px; list-style: none; }
-.result-bar { flex: 1 1 0; max-width: 60px; display: grid; justify-items: center; gap: 0.3rem; }
-.result-bar b { display: block; width: 100%; min-height: 4px; border-radius: 5px 5px 2px 2px; background: var(--consensus); transform-origin: bottom; animation: bar-grow 0.46s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--bar-index, 0) * 60ms); }
-.result-bar.is-edge b { background: var(--primary); }
-@keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.result-bar span { color: var(--text-soft); font-family: var(--font-mono); font-size: 0.68rem; }
-.result-bar small { color: var(--muted); font-size: 0.58rem; font-weight: 750; }
+.result-summary { align-self: center; }
+.result-figures {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem;
+  margin: 0; text-align: center;
+}
+.result-figures dt { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.result-figures dd {
+  margin: .3rem 0 0; font: 700 clamp(1.25rem, 2.4vw, 1.85rem)/1.25 var(--font-mono);
+  letter-spacing: -.05em;
+}
+#result-note { margin: .75rem 0 0; color: var(--muted); font-size: .8125rem; text-align: center; }
+.result-bars { display: grid; align-content: center; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.result-bars:empty { display: none; }
+.result-summary:has(+ .result-bars:empty) { grid-column: 1 / -1; }
+.result-bar { display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: .6rem; }
+.result-bar span {
+  padding: .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  text-align: center; font: 700 .85rem var(--font-mono); background: var(--surface);
+}
+.result-bar small { min-width: 7.25rem; text-align: right; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.result-bar b { height: .6rem; border-radius: var(--radius-pill); background: var(--border); }
+.result-bar b::before {
+  content: ''; display: block; width: var(--share); height: 100%;
+  border-radius: inherit; background: var(--accent); transform-origin: left;
+  animation: bar-grow .35s var(--ease);
+}
+.result-bar.is-edge span { border-color: var(--accent); }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 
 /* Changing your own character from inside the room. Guests choose on the way in;
    authenticated participants never see that screen, so this is the path that
@@ -808,8 +839,8 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
   .seat-avatar { width: 32px; height: 32px; }
   .seat-pet { width: 24px; height: 24px; }
   .seat-name { max-width: 102px; }
-  .round-result { margin-inline: 0.75rem; }
-  .result-bars { min-height: 62px; }
+  .round-result { grid-template-columns: minmax(0, 1fr); margin-inline: .75rem; }
+
   .room-controls { padding: 0.8rem; }
   .room-controls > .room-button { flex: 1 1 130px; }
   .finish-issue { flex: 1 1 100%; width: 100%; }
