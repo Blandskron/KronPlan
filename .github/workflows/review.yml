@@ -6,13 +6,12 @@ on:
   pull_request_review:
     types: [submitted, dismissed, edited]
 
+# Sin concurrency: cancelar una ejecución deja un G4 «cancelado» que bloquea la PR.
+# sync-g4.sh alinea después todas las ejecuciones del mismo commit.
 permissions:
   contents: read
   pull-requests: read
-
-concurrency:
-  group: review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  actions: write
 
 jobs:
   review:
@@ -22,10 +21,22 @@ jobs:
       (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'develop')
     runs-on: ubuntu-latest
     steps:
+      # La lógica del control sale de la rama base: una PR no decide su propia revisión.
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
       - name: Comprobar revisión del SHA actual y conversaciones
+        id: g4
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I .github/scripts/gates.py review
+      - name: Alinear las demás ejecuciones de G4 de este commit
+        if: always() && steps.g4.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.run_id }}
+          OUTCOME: ${{ steps.g4.outcome }}
+        run: bash .github/scripts/sync-g4.sh
