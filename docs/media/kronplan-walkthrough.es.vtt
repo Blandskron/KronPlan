@@ -1,61 +1,88 @@
 WEBVTT
 
-00:00:00.150 --> 00:00:00.496
-¡Hola!
+00:00:00.300 --> 00:00:07.306
+Esto es KronPlan, planning poker en tiempo real para equipos que quieren estimar sin influirse entre sí.
 
-00:00:00.496 --> 00:00:06.728
-Bienvenidos a KronPlan, la plataforma open source de Planning Poker y estimación ágil creada por BLANDSKRON.
+00:00:07.306 --> 00:00:10.675
+Es open source y está hecho con Django y Channels.
 
-00:00:06.728 --> 00:00:18.730
-Construida de forma nativa con Django, Channels y WebSockets, ofrece sesiones en tiempo real con privacidad garantizada desde el servidor, sin cuentas obligatorias para tus invitados y sin frameworks pesados.
+00:00:10.675 --> 00:00:14.650
+El servidor mantiene ocultos los votos hasta la revelación.
 
-00:00:19.280 --> 00:00:24.705
-Para comenzar, solo la persona que facilita la sesión necesita registrarse en menos de un minuto.
+00:00:15.555 --> 00:00:18.441
+Solo quien facilita necesita una cuenta.
 
-00:00:24.705 --> 00:00:34.380
-Al entrar llegas al panel de Mis salas, diseñado en formato Bento Grid, donde ves de un vistazo tus sesiones activas, cerradas y el acceso directo para abrir una nueva mesa.
+00:00:18.441 --> 00:00:25.005
+Al registrarte entras directamente a Mis salas, donde tienes tus salas abiertas y cerradas.
 
-00:00:34.950 --> 00:00:42.088
-Al crear una sala con el nombre de tu sprint, KronPlan genera una dirección URL única e impredecible para compartir con el equipo.
+00:00:25.912 --> 00:00:28.557
+Crea una sala con el nombre del sprint.
 
-00:00:42.088 --> 00:00:49.280
-Dentro del espacio de trabajo, en la columna izquierda añades las historias de usuario y eliges cuál se va a estimar en esta ronda.
+00:00:28.557 --> 00:00:34.187
+En la columna de historias añades lo que vas a estimar y eliges cuál se vota ahora.
 
-00:00:49.830 --> 00:01:00.800
-Cada integrante que recibe el enlace entra sin contraseñas ni formularios largos: escribe su nombre, elige su mascota y su color en la vista previa en vivo, y toma asiento alrededor de la mesa con un solo clic.
+00:00:34.187 --> 00:00:37.781
+Con Compartir copias un enlace imposible de adivinar.
 
-00:01:01.360 --> 00:01:05.922
-Sobre el paño vemos al equipo distribuido automáticamente en un anillo elíptico.
+00:00:40.944 --> 00:00:47.893
+Cada invitado abre el enlace, escribe su nombre y, si quiere, elige mascota y color.
 
-00:01:05.922 --> 00:01:10.141
-Para votar, seleccionas una carta en la baraja inferior o usas el teclado.
+00:00:47.893 --> 00:00:49.878
+No necesita registrarse.
 
-00:01:10.141 --> 00:01:17.440
-Mientras la votación sigue abierta, ningún valor sale hacia otros clientes: solo se muestra quién ya votó mediante el reverso K.
+00:00:50.787 --> 00:00:53.771
+Cada persona ocupa un asiento del anillo.
 
-00:01:17.990 --> 00:01:25.438
-Si una historia requiere estimaciones más amplias, el facilitador activa la baraja larga hasta ochenta y nueve, interrogación y café.
+00:00:53.771 --> 00:00:56.828
+Al votar solo se ve quién ya eligió carta.
 
-00:01:25.438 --> 00:01:30.590
-Además, desde el botón Personaje cualquiera puede cambiar su mascota y color en tiempo real.
+00:00:56.828 --> 00:01:01.996
+El valor queda oculto hasta la revelación, también para quien facilita.
 
-00:01:31.160 --> 00:01:42.420
-Mientras llega el último voto, la sala cuenta con una capa lúdica opcional para enviar objetos decorativos o abrir el modo recreo, donde los participantes caminan por el paño sin bloquear la baraja ni generar presión.
+00:01:05.794 --> 00:01:11.753
+Quien facilita puede ampliar la baraja hasta ochenta y nueve, interrogación y café.
 
-00:01:42.970 --> 00:01:46.456
-Cuando todos están listos, el facilitador pulsa Revelar votos.
+00:01:11.753 --> 00:01:15.989
+Desde Personaje, cada persona cambia su mascota o su color.
 
-00:01:46.456 --> 00:01:57.250
-Tras la cuenta atrás de tres segundos, las cartas giran de forma escalonada y, al existir unanimidad, la mesa celebra el consenso para guardar la estimación directamente en la historia activa.
+00:01:17.189 --> 00:01:24.479
+Mientras llega el último voto, la capa de juego permite lanzar objetos blandos a otra persona de la mesa.
 
-00:01:57.800 --> 00:02:09.660
-En rondas sin consenso, como esta segunda historia con estimaciones entre tres y ocho, KronPlan calcula el promedio, el rango y la distribución por carta resaltando los extremos para enfocar la conversación antes de revotar.
+00:01:24.479 --> 00:01:29.963
+Y con el recreo, cada uno pasea por la sala tocando el suelo o con las flechas.
 
-00:02:10.210 --> 00:02:18.175
-Toda la experiencia adapta su contraste WCAG dos punto dos AA entre tema oscuro, tema claro y preferencia del sistema en escritorio o móvil.
+00:01:29.963 --> 00:01:31.283
+Todo es decoración:
 
-00:02:18.175 --> 00:02:23.010
-KronPlan es open source bajo licencia MIT y puedes desplegarlo en minutos con Docker.
+00:01:31.283 --> 00:01:34.129
+nadie deja la ronda y ningún voto cambia.
 
-00:02:23.010 --> 00:02:24.660
-¡Plan together, build better!
+00:01:37.036 --> 00:01:41.483
+Cuando todos han votado, quien facilita pulsa Revelar votos.
+
+00:01:41.483 --> 00:01:45.929
+Tras una breve cuenta atrás, las cartas giran una tras otra.
+
+00:01:45.929 --> 00:01:49.338
+Si todos coinciden, la mesa marca el consenso.
+
+00:01:49.338 --> 00:01:54.081
+Después se elige la estimación final y se guarda en la historia.
+
+00:01:54.985 --> 00:02:03.777
+Cuando no hay acuerdo, como en esta segunda historia, el resumen muestra el promedio, el rango y cuántos votos recibió cada carta.
+
+00:02:03.777 --> 00:02:08.105
+Así la conversación se centra en quién votó más alto y más bajo.
+
+00:02:10.322 --> 00:02:16.688
+KronPlan funciona en tema oscuro, claro o del sistema, en escritorio y en móvil.
+
+00:02:16.688 --> 00:02:21.304
+Es open source con licencia MIT y se despliega con Docker.
+
+00:02:21.304 --> 00:02:22.657
+Voten en privado.
+
+00:02:22.657 --> 00:02:23.851
+Revelen juntos.
