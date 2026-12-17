@@ -386,6 +386,15 @@ input:focus, textarea:focus, select:focus { border-color: var(--focus); backgrou
 .decision-card h1 { margin-bottom: 0.8rem; font-size: clamp(1.8rem, 5vw, 2.6rem); }
 .decision-card > p { max-width: 470px; margin: 0 auto 1.7rem; color: var(--muted); }
 .decision-actions { display: flex; justify-content: center; gap: 0.7rem; }
+.decision-icon.is-info { color: var(--accent); background: var(--accent-soft); }
+.decision-card h1 { overflow-wrap: anywhere; }
+.decision-card > .decision-meta { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 auto 1.2rem; padding: 0.35rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.decision-meta .kp-icon { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.decision-list { max-width: 440px; margin: 0 auto 1.7rem; padding: 0; list-style: none; text-align: start; color: var(--muted); font-size: 0.92rem; }
+.decision-list li { position: relative; padding: 0.55rem 0 0.55rem 1.35rem; border-top: 1px solid var(--border); }
+.decision-list li:first-child { border-top: 0; }
+.decision-list li::before { content: ""; position: absolute; left: 0.2rem; top: 1.05rem; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
+.decision-list strong { color: var(--text); }
 
 /* Planning room */
 .poker-room { --table-accent: var(--accent); width: 100%; }

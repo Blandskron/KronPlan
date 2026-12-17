@@ -16,7 +16,7 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 51 | feature/kp-51-limites | 45 | close_room_confirm, room_closed, room_full y room_removed | Confirmar cierre, capacidad y veto con socket 4403 | Reingreso indebido, recuperar vistas |
+| 51 | feature/kp-51-limites | 45 | close_room_confirm, room_closed, room_full y room_removed. Borrar la rama temporal al integrar su PR en develop, nunca main ni develop | Confirmar cierre, capacidad y veto con socket 4403. Verificar en GitHub el borrado tras integrar y que la promoción conserva develop | Reingreso indebido o borrado indebido, recuperar vistas o restaurar la rama desde el SHA de la PR |
 | 52 | feature/kp-52-errores | 40 | 404.html y 500.html | Simular errores sin DEBUG, conservar códigos y navegación | Fallo recursivo, restaurar HTML |
 | 53 | docs/kp-53-showcase | 41,49,50,51,52 | Revalidar index.html, README, guías y capturas tras renovar las pantallas | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
 | 54 | docs/kp-54-video | 53 | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |

@@ -60,6 +60,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
    conversaciones resueltas y bloqueo de borrado y force push. Solo merge en main.
    Develop admite squash para trabajo y merge para sincronizar. El revisor debe verificar
    el método según origen. Mantener desactivado el borrado automático de permanentes.
+   Las temporales las borra cleanup.yml tras integrar en develop.
 5. Con CI estricto, reservar la ventana de promoción hasta sincronizar main → develop
    antes de integrar más trabajo. Si las ramas divergen, pausar y resolver la divergencia
    mediante una rama temporal desde develop que incorpore main y una PR con merge commit

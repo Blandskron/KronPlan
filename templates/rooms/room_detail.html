@@ -288,6 +288,7 @@ let votingStatus = "{{ room.voting_status }}";
 let deckExpanded = {{ deck_expanded|yesno:"true,false" }};
 /* Una vez expulsado no se vuelve a marcar: corta el bucle de reconexión. */
 let wasRemoved = false;
+const vetoKey = 'kronplan-veto-' + publicId;
 
 let toastTimeout;
 function showToast(message, isError = false) {
@@ -1257,7 +1258,7 @@ function connect() {
         status.title = live ? 'Conectado' : label;
         status.querySelector('.connection-label').textContent = label;
     }
-    ws.onopen = () => setConnection('En vivo', true);
+    ws.onopen = () => { sessionStorage.removeItem(vetoKey); setConnection('En vivo', true); };
     ws.onmessage = event => {
         const data = JSON.parse(event.data);
         if (data.type === 'room.state') {
@@ -1387,6 +1388,13 @@ function connect() {
            no estás en la mesa. Reintentar sería golpear la puerta cada dos segundos. */
         if (wasRemoved || event.code === 4403) {
             setConnection('Fuera de la sala');
+            /* Un 4403 sin aviso previo llega al reconectar tras una expulsión o un
+               cierre que ocurrieron sin conexión. La vista sabe qué puerta toca, así
+               que se recarga una vez; la marca evita un bucle si la mesa no cambia. */
+            if (!wasRemoved && event.code === 4403 && !sessionStorage.getItem(vetoKey)) {
+                sessionStorage.setItem(vetoKey, '1');
+                window.location.reload();
+            }
             return;
         }
         setConnection('Reconectando');
