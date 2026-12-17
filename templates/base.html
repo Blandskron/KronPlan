@@ -42,17 +42,31 @@
             });
             document.addEventListener('DOMContentLoaded', () => {
                 const toggle = document.getElementById('theme-toggle');
-                function labelToggle() {
+                const picker = document.getElementById('theme-picker');
+                function syncControls() {
+                    picker.value = mode;
                     toggle.setAttribute('aria-label', labels[mode]);
                     toggle.title = labels[mode];
                     toggle.dataset.mode = mode;
                 }
-                labelToggle();
-                toggle.addEventListener('click', () => {
-                    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+                function chooseTheme(value) {
+                    mode = value;
                     applyTheme();
-                    labelToggle();
+                    syncControls();
                     try { localStorage.setItem('kronplan-theme', mode); } catch (_) {}
+                }
+                syncControls();
+                toggle.addEventListener('click', () => chooseTheme(modes[(modes.indexOf(mode) + 1) % modes.length]));
+                picker.addEventListener('change', () => chooseTheme(picker.value));
+                window.addEventListener('pageshow', event => {
+                    if (event.persisted) {
+                        try {
+                            const saved = localStorage.getItem('kronplan-theme');
+                            if (modes.includes(saved)) mode = saved;
+                        } catch (_) {}
+                        applyTheme();
+                        syncControls();
+                    }
                 });
             });
         })();
@@ -91,76 +105,42 @@
 <body class="{% block body_class %}{% endblock %}">
     {% include 'partials/_icons.html' %}
     <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    {% with here=request.resolver_match.url_name %}
     <header class="site-header">
-        <a class="site-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" aria-label="KronPlan by Blandskron, inicio">
+        <a class="site-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" aria-label="KronPlan by Blandskron, {% if user.is_authenticated %}Mis salas{% else %}Inicio{% endif %}">
             <img class="brand-light" src="{% static 'brand/kp31/logo-light.png' %}" alt="" width="160" height="52">
             <img class="brand-dark" src="{% static 'brand/kp31/logo-dark.png' %}" alt="" width="160" height="52">
         </a>
         <nav class="site-nav" aria-label="Navegación principal">
-            {% if user.is_authenticated %}
-                <a class="nav-link" href="{% url 'dashboard' %}">Mis salas</a>
-                <span class="user-chip" title="Sesión iniciada como {{ user.username }}">
-                    <span class="user-avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
-                    <span class="user-name">{{ user.username }}</span>
-                </span>
-                <form action="{% url 'logout' %}" method="post" class="nav-form">
-                    {% csrf_token %}
-                    <button type="submit" class="nav-link nav-button">Salir</button>
-                </form>
-            {% else %}
-                <a class="nav-link" href="{% url 'login' %}">Ingresar</a>
-                <a class="button button-primary nav-register" href="{% url 'register' %}">Crear cuenta</a>
-            {% endif %}
+            {% include "partials/_navigation.html" with item_class="nav-link" %}
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Apariencia">
             <button id="theme-toggle" class="icon-button" type="button" aria-label="Tema: oscuro (cambiar a claro)" title="Tema: oscuro (cambiar a claro)">
                 <svg class="kp-icon theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-moon"></use></svg>
                 <svg class="kp-icon theme-icon theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-sun"></use></svg>
                 <svg class="kp-icon theme-icon theme-icon-system" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-monitor"></use></svg>
             </button>
-        </nav>
+            <select id="theme-picker" aria-label="Elegir tema">
+                <option value="dark">Oscuro</option>
+                <option value="light">Claro</option>
+                <option value="system">Sistema</option>
+            </select>
+        </div>
     </header>
+    <nav class="app-tabbar" aria-label="Navegación de la aplicación">
+        {% include "partials/_navigation.html" with item_class="tab-item" mobile=True %}
+    </nav>
+    {% endwith %}
     <main class="page-shell {% block shell_class %}{% endblock %}" id="main-content" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
-        <span>KronPlan</span><span aria-hidden="true">·</span>
-        <span>Plan together. Build better.</span><span aria-hidden="true">·</span>
-        <span>Open Source · By BLANDSKRON</span>
+        <span><strong>KronPlan</strong> by Blandskron</span>
+        <a href="https://github.com/Blandskron/KronPlan" rel="noreferrer">
+            Código fuente
+            <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
     </footer>
-    {% comment %}
-    En pantallas pequeñas los enlaces del encabezado se ocultan por falta de
-    sitio. Esta barra es donde viven en su lugar: al alcance del pulgar y con el
-    destino actual marcado, como en una aplicación nativa.
-    {% endcomment %}
-    {% with here=request.resolver_match.url_name %}
-    <nav class="app-tabbar" aria-label="Navegación de la aplicación">
-        {% if user.is_authenticated %}
-            <a class="tab-item" href="{% url 'dashboard' %}" {% if here == 'dashboard' %}aria-current="page"{% endif %}>
-                <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-layout-grid"></use></svg>
-                <span>Mis salas</span>
-            </a>
-            <a class="tab-item is-action" href="{% url 'create_room' %}" {% if here == 'create_room' %}aria-current="page"{% endif %}>
-                <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg>
-                <span>Nueva sala</span>
-            </a>
-            <form action="{% url 'logout' %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="tab-item">
-                    <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-log-out"></use></svg>
-                    <span>Salir</span>
-                </button>
-            </form>
-        {% else %}
-            <a class="tab-item" href="{% url 'login' %}" {% if here == 'login' %}aria-current="page"{% endif %}>
-                <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-log-in"></use></svg>
-                <span>Ingresar</span>
-            </a>
-            <a class="tab-item is-action" href="{% url 'register' %}" {% if here == 'register' %}aria-current="page"{% endif %}>
-                <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-user-plus"></use></svg>
-                <span>Crear cuenta</span>
-            </a>
-        {% endif %}
-    </nav>
-    {% endwith %}
     <script nonce="{{ csp_nonce }}">
         document.querySelectorAll('.stack-form, form.decision-actions').forEach(form => {
             const button = form.querySelector('button[type="submit"]');
