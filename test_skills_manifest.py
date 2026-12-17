@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "docs/engineering/skills-manifest.json"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 PREFIX = "blandskron-git-"
 
 

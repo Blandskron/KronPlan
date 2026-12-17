@@ -11,12 +11,12 @@ Si la base cambia mientras preparas el commit, revisa qué dependencias y prueba
 
 ## Entradas y precondiciones
 
-Petición, ID pendiente, dependencias y criterios comprobables. Lee en orden AGENTS.md, PLAN.md, docs/ARCHITECTURE.md y docs/PRODUCT.md.
+Petición, ID pendiente, dependencias y criterios comprobables. Lee en orden AGENTS.md, docs/ARCHITECTURE.md y docs/PRODUCT.md.
 
 ## Procedimiento
 
 1. Comprueba `git status -sb`, `git fetch origin`, ramas y PR. Aísla cambios ajenos en un worktree autorizado o detén la edición. Aplica branching desde origin/develop actualizado y anota el SHA base.
-2. Implementa una tarea. Escribe primero pruebas de reglas críticas. Conserva autoridad Django, privacidad antes del reveal y protocolo. Revisa `git diff` y archivos nuevos. Ejecuta quality-gates y actualiza documentación. Retira una fila del plan solo si el alcance está validado.
+2. Implementa una tarea. Escribe primero pruebas de reglas críticas. Conserva autoridad Django, privacidad antes del reveal y protocolo. Revisa `git diff` y archivos nuevos. Ejecuta quality-gates y actualiza documentación. Documenta el resultado en la PR.
 3. Aplica commits y pull-request. Revisa la base otra vez antes de publicar. Si cambia, integra de forma segura y repite controles. Tras confirmar merge aplica hygiene. Usa Git, PR y CHANGELOG para trazabilidad.
 
 ## Límites
@@ -30,6 +30,5 @@ Reporta SHA, pruebas, capturas pertinentes, PR y bloqueos. Distingue implementac
 ## Referencias locales
 
 - [AGENTS.md](../../../AGENTS.md)
-- [PLAN.md](../../../PLAN.md)
 - [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)
 - [docs/PRODUCT.md](../../../docs/PRODUCT.md)

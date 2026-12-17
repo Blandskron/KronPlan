@@ -25,10 +25,9 @@ No borres ni renombres durante el inventario, reinicialices develop ni instales 
 
 ## Resultado y cierre
 
-Entrega inventario, decisiones, bloqueos y pendientes en PLAN sin historial. Distingue instalación, descubrimiento en sesión nueva y escenarios verificados.
+Entrega el inventario, las decisiones y los bloqueos en la solicitud o PR. Distingue instalación, descubrimiento en sesión nueva y escenarios verificados.
 
 ## Referencias locales
 
-- [PLAN.md](../../../PLAN.md)
 - [docs/engineering/PROTECTIONS.md](../../../docs/engineering/PROTECTIONS.md)
 - [CONTRIBUTING.md](../../../CONTRIBUTING.md)
