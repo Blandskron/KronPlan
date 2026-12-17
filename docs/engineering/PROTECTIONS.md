@@ -1,31 +1,27 @@
-# KP-11 · Protecciones propuestas para KronPlan
+# Protecciones de KronPlan
 
-**Pendiente de autorización y validación remota.** Los JSON de [rulesets](rulesets/)
-describen el estado objetivo. Enviarlos a la API con enforcement activo cambiaría GitHub
-inmediatamente. Guardarlos en el repositorio no aplica reglas.
+**Activas desde el 17-12-2026**, con autorización expresa del propietario. Los JSON de
+[rulesets](rulesets/) son la fuente del estado aplicado. Cambiarlos en el repositorio no
+cambia GitHub: cualquier ajuste remoto necesita otra autorización.
 
-## Condiciones antes de activar
+| Ruleset | ID | Ámbito |
+|---|---|---|
+| KronPlan develop | 29833686 | `refs/heads/develop` |
+| KronPlan main | 29833688 | `refs/heads/main` |
+| KronPlan immutable releases | 29833681 | `refs/tags/v*`, sin modificar ni borrar |
+| KronPlan release managers | 29833683 | `refs/tags/v*`, creación solo por administradores |
 
-- Inventario inicial del 15-12-2026. Repositorio público personal, main predeterminada,
-  main y develop sin protección, sin rulesets ni CODEOWNERS. Squash y merge disponibles,
-  borrado automático apagado. Solo el propietario tiene escritura. CI verificado en
-  [KP-10](https://github.com/Blandskron/KronPlan/pull/28) con GitHub Actions (15368).
-  [CI de develop](https://github.com/Blandskron/KronPlan/actions/runs/49701839507) verde tras integrar KP-10. Comprobar también main y las PR abiertas.
-- Conservar el límite de solo revisión solicitado para @blandskron-AI. La API devuelve
-  read. Puede emitir una revisión, pero su aprobación no satisface la regla nativa.
-  No concederle escritura ni incluirlo en CODEOWNERS. El tipo User tampoco demuestra
-  revisión humana independiente. Una aprobación automatizada nunca la sustituye.
-- Mantener bloqueada la activación hasta disponer de revisión humana válida. Para el
-  perfil B se necesita un responsable independiente con escritura autorizado por separado.
-  Si se exige mantener a todos los revisores en solo lectura, evaluar por decisión aparte
-  un check externo de revisión humana del SHA vigente, sin atribuirle validez de CODEOWNER.
-  Véanse [revisiones obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-  y [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
-- Preparar .github/CODEOWNERS en otra PR cuando haya responsables elegibles. Cubrir
-  /.github/, /accounts/, /config/, /rooms/services.py, /rooms/consumers.py y
-  /rooms/views.py con el propietario y otro responsable habilitado por patrón.
-  Comprobar en ambas bases que GitHub reconoce las rutas sin errores y pide revisión
-  al abrir una PR no borrador. La opción de revisión por propietarios sola no crea dueños.
+Se crearon desactivados, se compararon con estos JSON y se activaron primero las
+etiquetas y después las ramas. [CODEOWNERS](../../.github/CODEOWNERS) asigna las rutas
+sensibles al propietario y a @blandskron-AI. Para comprobar el estado efectivo:
+`gh api repos/Blandskron/KronPlan/rules/branches/develop` y lo mismo para main.
+
+## Revisión independiente
+
+El perfil B requiere una aprobación humana vigente sobre el último SHA, con escritura
+y revisión de CODEOWNERS donde corresponda. El propietario confirmó que otra persona
+opera @blandskron-AI para revisar cambios. Verificar su independencia y permisos antes
+de integrar. Una aprobación automatizada no cumple este requisito.
 
 ## Aplicación separada por el mantenedor
 
@@ -52,7 +48,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
    después de cada operación. No sustituir controles ajenos.
 3. Aplicar tags.json y tag-creation.json en una ventana sin publicaciones. La excepción
    permite crear v* a administradores, sin permitir modificar ni borrar tags protegidos.
-   La autorización de release y validación de procedencia de KP-10 siguen siendo necesarias.
+   La autorización de release y validación de procedencia siguen siendo necesarias.
 4. Confirmar en una PR lista que el check G4 de revisión independiente se ejecuta
    desde GitHub Actions (15368) junto a CI. Aplicar develop.json y main.json solo
    con ambos checks disponibles. Sin excepciones de rama. Verificar CI estricto,
@@ -60,6 +56,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
    conversaciones resueltas y bloqueo de borrado y force push. Solo merge en main.
    Develop admite squash para trabajo y merge para sincronizar. El revisor debe verificar
    el método según origen. Mantener desactivado el borrado automático de permanentes.
+   Las temporales las borra cleanup.yml tras integrar en develop (ver ADR-011).
 5. Con CI estricto, reservar la ventana de promoción hasta sincronizar main → develop
    antes de integrar más trabajo. Si las ramas divergen, pausar y resolver la divergencia
    mediante una rama temporal desde develop que incorpore main y una PR con merge commit

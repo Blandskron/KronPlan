@@ -7,11 +7,18 @@ persona a molestar a quien no debe.
 {% block title %}Sala llena · KronPlan{% endblock %}
 {% block shell_class %}narrow-shell{% endblock %}
 {% block content %}
-<section class="decision-card">
-    <span class="decision-icon" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-users"></use></svg></span>
+<section class="decision-card" aria-labelledby="decision-title">
+    <span class="decision-icon is-info" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-users"></use></svg></span>
     <span class="eyebrow">No queda sitio</span>
-    <h1>La mesa está llena</h1>
-    <p>La sala <strong>{{ room.name }}</strong> ha llegado a su tope de participantes. Si alguien sale, se libera su asiento; si de verdad sois tantos, probablemente convenga partir la estimación en dos sesiones.</p>
-    <a href="{% url 'home' %}" class="button button-primary">Ir al inicio</a>
+    <h1 id="decision-title">La mesa está llena</h1>
+    <p class="decision-meta">
+        <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-users"></use></svg>
+        {{ capacity }} de {{ capacity }} asientos ocupados
+    </p>
+    <p>La sala <strong>{{ room.name }}</strong> sigue en marcha. Cuando alguien salga se liberará su asiento. Si el equipo es así de grande, conviene repartir la estimación en dos sesiones.</p>
+    <div class="decision-actions">
+        {% include "rooms/_door_exit.html" %}
+        <a href="{% url 'room_detail' room.public_id %}" class="button button-primary">Volver a intentar</a>
+    </div>
 </section>
 {% endblock %}

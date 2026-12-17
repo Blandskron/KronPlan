@@ -14,7 +14,7 @@ Este documento registra decisiones técnicas y de diseño importantes que impact
 
 **Consecuencias:**
 - La experiencia inicial podría parecer tradicional, pero se compensará con interactividad incremental (WebSockets/HTMX).
-- Mayor dependencia en la redención de plantillas en el servidor.
+- Mayor dependencia en la renderización de plantillas en el servidor.
 
 ---
 
@@ -27,7 +27,7 @@ Este documento registra decisiones técnicas y de diseño importantes que impact
 **Motivo:** Una aplicación de Planning Poker pierde su utilidad si la mesa requiere F5/recargar para ver los votos de los demás. Requerimos notificaciones push desde el backend a todos los clientes de una sala concurrentemente con latencia baja.
 
 **Consecuencias:**
-- Requiere correr ASGI (como Daphane o Uvicorn) en lugar del tradicional WSGI en producción.
+- Requiere correr ASGI (como Daphne o Uvicorn) en lugar del tradicional WSGI en producción.
 - Añade Redis a la matriz de dependencias e infraestructura.
 
 ---
@@ -302,13 +302,24 @@ que el ADR anterior evitó para no tocar una geometría verificada al píxel.
 
 ## ADR-010 — Integración de KronPlan en develop
 
+**Estado:** Aceptado. ADR-011 precisa el punto 4 sobre la limpieza automática.
+
 Solicitada por el propietario el 15-12-2026. Responsable de sincronización y control de excepciones: Blandskron, mantenedor del repositorio. Revisar el 15-03-2027 o antes si cambia el modelo de entrega.
 
-BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING. KP-10 debe alinear los textos y automatizaciones.
+BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING.
 
 1. main sigue siendo la base de entrega. Inicializar develop una sola vez desde origin/main validada. Verificar árbol limpio, fetch y divergencia antes de crear tipo/kp-id-slug desde origin/develop. Nunca reinicializar permanentes.
 2. PR temporal → develop por squash convencional con coautoría conservada. Adoptar perfil B por la revisión humana ya exigida. Requerir al menos una aprobación independiente vigente, conversaciones resueltas y CI verde sobre la versión integrable. Sin evidencia, mantener borrador. No sustituir revisión humana por IA.
 3. PR develop → main mediante merge commit para conservar la ascendencia de cada lote y evitar repetir cambios tras un squash. Permitir esta excepción de topología en las reglas de historial. Tras promover, verificar que la punta promovida sea ancestro de main. Para sincronizar, PR main → develop con merge commit si hay cambios exclusivos o se necesita incorporar el merge de promoción. No encadenar sincronizaciones por commits de unión vacíos. Resolver conflictos en rama temporal con revisión nueva.
 4. Sin push directo de cambios, force push ni eliminación de permanentes. Proteger ambas antes de automatizar limpieza. Release solo con autorización separada, tag anotado de SHA validado de main, versión, changelog, CI y rollback probado. Ante fallo detener promoción y revertir por PR.
 
-Situación inicial: GitHub admite squash y merge commit, main sin protección y borrado automático desactivado. CI solo cubre push y PR a main. Release valida tag, versión, notas y CI pero falta demostrar pertenencia a main. El anexo aún carece de sus doce skills, rutas, manifest y pruebas de adopción. Mantener bloqueada la integración hasta verificar controles aplicables.
+## ADR-011 — Limpieza automática de ramas temporales
+
+**Estado** Aceptado el 17-12-2026. Las [protecciones](engineering/PROTECTIONS.md)
+de ambas ramas permanentes están activas.
+
+Tras integrar una PR interna en develop, [cleanup.yml](../.github/workflows/cleanup.yml)
+usa el código de la base. [flow.py](../.github/scripts/flow.py) excluye main, develop
+y forks. [delete-branch.sh](../.github/scripts/delete-branch.sh) conserva la rama si
+su punta cambió o si otra PR abierta depende de ella. La referencia se puede recuperar
+desde el SHA registrado en la PR. Las pruebas de flujo y limpieza cubren estas condiciones.

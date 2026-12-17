@@ -15,6 +15,32 @@
 
 La [página de demostración](https://blandskron.github.io/KronPlan/) utiliza cartas ficticias y capturas. Para participar en una sesión real necesitas el enlace de una sala en una instancia de KronPlan.
 
+## Vídeo del recorrido
+
+Recorrido narrado de 2:25 sobre la versión actual, con subtítulos en español. [Verlo con capítulos en GitHub Pages](https://blandskron.github.io/KronPlan/#video) o [descargar el mp4](docs/media/kronplan-walkthrough.mp4).
+
+[![Fotograma del vídeo: la mesa revela cuatro votos de 5 con consenso](docs/media/kronplan-video-poster.png)](https://blandskron.github.io/KronPlan/#video)
+
+<details>
+<summary>Capítulos</summary>
+
+| Tiempo | Capítulo |
+| --- | --- |
+| `00:00` | 01 · Presentación de KronPlan |
+| `00:15` | 02 · Registro y Mis salas |
+| `00:25` | 03 · Nueva sala e historias |
+| `00:40` | 04 · Invitados sin cuenta |
+| `00:50` | 05 · Mesa en vivo y voto privado |
+| `01:05` | 06 · Baraja larga y personaje |
+| `01:16` | 07 · Recreo y capa de juego |
+| `01:36` | 08 · Revelación y consenso |
+| `01:54` | 09 · Ronda sin consenso |
+| `02:10` | 10 · Temas y cierre |
+
+La narración usa una voz sintética. Los [subtítulos](docs/media/kronplan-walkthrough.es.vtt) contienen el texto completo.
+
+</details>
+
 ## Capturas de la aplicación
 
 | [Inicio](docs/screenshots/current/inicio-light-1440.png) | [Mis salas](docs/screenshots/current/salas-dark-1440.png) |
@@ -29,11 +55,11 @@ La [página de demostración](https://blandskron.github.io/KronPlan/) utiliza ca
 | --- | --- | --- |
 | ![Formulario móvil en claro](docs/screenshots/current/crear-light-390.png) | ![Votación móvil en oscuro](docs/screenshots/current/votacion-dark-390.png) | ![Resultados móviles en claro](docs/screenshots/current/resultados-light-390.png) |
 
-[Acceso](docs/screenshots/current/acceso-dark-1440.png) · [Registro](docs/screenshots/current/registro-light-390.png) · [Ver las ocho pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/). Las capturas usan datos de ejemplo. La mesa muestra cuatro sesiones conectadas por WebSocket. En acceso y registro puedes mostrar las contraseñas mientras escribes o usar el gestor de contraseñas del navegador.
+[Acceso](docs/screenshots/current/acceso-dark-1440.png) · [Registro](docs/screenshots/current/registro-light-390.png) · [Ver las ocho pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/), además de los [límites de la sala](docs/screenshots/limits/) y las [páginas de error](docs/screenshots/errors/). Las capturas usan datos de ejemplo. La mesa muestra cuatro sesiones conectadas por WebSocket. En acceso y registro puedes mostrar las contraseñas mientras escribes o usar el gestor de contraseñas del navegador.
 
 ## Instalar KronPlan
 
-KronPlan requiere **Python 3.12 o posterior**. La versión declarada es **1.0.1** en [pyproject.toml](pyproject.toml). Los cambios aún sin publicar se documentan en el [changelog](CHANGELOG.md).
+KronPlan requiere **Python 3.12 o posterior**. La versión declarada es **1.1.0** en [pyproject.toml](pyproject.toml). Consulta las [notas de cambios](CHANGELOG.md) y las [versiones publicadas](https://github.com/Blandskron/KronPlan/releases).
 
 ### Desarrollo local con SQLite
 
@@ -63,7 +89,7 @@ Abre [localhost:8000](http://localhost:8000/) y usa `docker compose down` para d
 
 ### Despliegue
 
-Usa un servidor ASGI con soporte WebSocket, PostgreSQL y Redis. Configura `DJANGO_DEBUG=False`, una clave secreta propia, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` y `REDIS_URL`. Revisa [.env.example](.env.example) y la [guía de seguridad](docs/SECURITY.md). No subas secretos al repositorio.
+Usa un servidor ASGI con soporte WebSocket, PostgreSQL y Redis. Configura `DJANGO_DEBUG=False`, una clave secreta propia, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` y `REDIS_URL`. Revisa [.env.example](.env.example) y los [controles de seguridad](SECURITY.md). No subas secretos al repositorio.
 
 ## Tecnología y pruebas
 

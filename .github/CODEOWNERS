@@ -1,0 +1,8 @@
+# Rutas sensibles: la aprobación de cualquiera de los dos responsables cuenta.
+# Ver docs/engineering/PROTECTIONS.md antes de cambiar este archivo.
+/.github/ @Blandskron @blandskron-AI
+/accounts/ @Blandskron @blandskron-AI
+/config/ @Blandskron @blandskron-AI
+/rooms/services.py @Blandskron @blandskron-AI
+/rooms/consumers.py @Blandskron @blandskron-AI
+/rooms/views.py @Blandskron @blandskron-AI

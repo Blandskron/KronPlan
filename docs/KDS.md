@@ -57,7 +57,7 @@ de style.css. La política CSP restringe las fuentes al origen de Django. El scr
 con nonce resuelve la preferencia antes de las hojas, sincroniza el color del navegador
 con --kron-bg y solo sigue el sistema cuando se elige system. Sin almacenamiento
 se conserva la elección durante la página actual. Pages usa las mismas fuentes y tokens con rutas relativas.
-La página 500 es autónoma y no depende de la plantilla base.
+La página 500 es autónoma: no depende de la plantilla base, copia los valores de la [matriz](#matriz-oficial) y sigue el tema del sistema porque sin nonce no puede ejecutar el script de preferencia.
 
 ## Matriz oficial
 

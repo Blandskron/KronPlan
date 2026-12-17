@@ -8,6 +8,32 @@ pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 room_table = room_e2e.table
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_round_button_contrast(live_server, page, room_table, theme):
+    page.add_init_script(f"localStorage.setItem('kronplan-theme', '{theme}')")
+    page.emulate_media(reduced_motion="reduce")
+    room_e2e.enter_room(live_server, page, room_table)
+    assert page.locator("html").get_attribute("data-theme") == theme
+    for button in ("#reveal-button", "#reset-button"):
+        ratio = page.locator(button).evaluate("""el => {
+            function luminance(color) {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = color;
+                ctx.fillRect(0, 0, 1, 1);
+                const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+                if (a !== 255) throw Error("Expected an opaque button");
+                const linear = [r, g, b].map(x => x / 255).map(x =>
+                    x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+                return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+            }
+            const style = getComputedStyle(el);
+            const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+            return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05);
+        }""")
+        assert ratio >= 4.5, (button, theme, ratio)
+
+
 def test_dialog_and_notifications(live_server, page, room_table):
     guest = room_table["seat"](1)[0]
     room_e2e.enter_room(live_server, page, room_table)

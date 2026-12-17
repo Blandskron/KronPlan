@@ -26,32 +26,30 @@ KronPlan permite estimar historias en equipo. El facilitador comparte un enlace,
 
 ### Entrar por invitación
 
-Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y color es opcional. No necesitas registrarte.
+Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y color es opcional. No necesitas registrarte. Si corriges el nombre, se conservan tus elecciones. Al volver a abrir el enlace en la misma sesión del navegador, recuperas tu asiento mientras la sala siga abierta y tengas acceso.
 
 ### Votar
 
 1. La persona que facilita puede activar una historia o empezar una estimación libre.
 2. Cada participante elige una carta y puede cambiarla antes de la revelación. Solo se ve quién votó.
-3. Pulsa **Revelar votos** para comparar los valores. Discute las diferencias y usa **Nueva ronda** para repetir la votación.
+3. Solo quien facilita puede pulsar **Revelar votos**. El resumen muestra el total, la cantidad y el porcentaje por carta. El promedio y el rango usan solo votos numéricos. Hay consenso cuando se recibió al menos un voto y todas las cartas emitidas coinciden, incluidas las especiales.
+4. Quien facilita puede seleccionar una carta como **Estimación final** y pulsar **Guardar** para cerrar la historia. **Nueva ronda** limpia los votos, el resumen y la selección final sin cerrar la historia activa.
 
 ## 4. Arquitectura de Información e Interfaz (Sala)
 
 ### Layout Principal
-- **Header**: Nombre de la sala, enlace rápido para copiar, estado de conexión.
-- **Sidebar (o panel superior/izquierdo)**: Lista de Issues/Tareas.
-- **Centro (Mesa)**: Área principal con la historia actual, estado ("Votando...", "Resultados"), y avatares/nombres de participantes con sus estados de voto (pensando / votó / [Valor]).
-- **Bottom (Baraja)**: Cartas grandes y accesibles. Por defecto ocho —`0, 1, 2, 3, 5, 8, 13, ?`—; el facilitador las amplía a `0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ?, ☕` con el interruptor «Baraja larga». Trece cartas en un teléfono se recorren de lado.
+- La cabecera muestra la sala, la acción **Compartir** y el estado de la conexión en texto.
+- La lista de historias señala cuál está en estimación y muestra el resultado al finalizarla.
+- La mesa muestra la historia activa o **Estimación libre** y el recuento de votos. Antes de revelar, cada participante solo ve si los demás ya votaron.
+- Los asientos se distribuyen en anillo. Si el espacio disponible impide separarlos, pasan a filas. En móvil se recorren horizontalmente. La corona identifica a quien facilita la sesión y **Tú** señala tu asiento. Pulsa un nombre para consultar el nombre completo y el rol. Un participante ausente conserva su asiento y su voto. Al reconectar, la lista se actualiza con los participantes que siguen en la sala.
+- **Bottom (Baraja)**: Cartas grandes y accesibles. Por defecto ocho —`0, 1, 2, 3, 5, 8, 13, ?`—; el facilitador las amplía a `0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ?, ☕` con el interruptor «Baraja larga». En móvil la mano se recorre de lado. Las flechas mueven el foco entre cartas, Inicio y Fin saltan a los extremos y Enter o Espacio eligen la carta. Pulsar otra cambia el voto y repetir la elegida lo retira. Si el facilitador acorta la baraja, se conservan los votos válidos. Quien eligió una carta retirada recibe un aviso para volver a votar.
 - **Controles de Facilitador**: **Revelar votos** y **Nueva ronda**.
 
 ## 5. Sistema de diseño
 
-Los [tokens y roles de producto](KDS.md) definen la interfaz Django.
-La raíz `.kron` con `data-brand="kronplan"` recibe los tokens locales `--kron-*`.
-La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surface` y `--accent`.
-
-- **Temas:** oscuro por defecto, claro y sistema. La preferencia se aplica antes del CSS. Validar contraste WCAG 2.2 AA por pantalla.
-- **Tipografía:** Inter local para títulos y cuerpo, JetBrains Mono local para cartas, códigos y cifras, con respaldo del sistema.
-- **Escala, forma y movimiento:** base espacial de 4 px, radios de `8/12/16/24/999 px`, iconografía Lucide SVG (`templates/partials/_icons.html`), microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
+Los tokens, la tipografía, los temas (oscuro por defecto, claro y sistema) y los
+controles compartidos están en [KDS](KDS.md). Validar contraste WCAG 2.2 AA por pantalla
+y respetar `prefers-reduced-motion`.
 
 ### Contraste de superficies fijas
 
@@ -75,3 +73,28 @@ aplicación. Ver la [guía visual](ROOM_VISUAL_DESIGN.md) para el detalle de la 
   hasta 700 px para dejar espacio a la baraja.
 - En la sala, la baraja se ancla encima de la barra de pestañas inferior, reservando la suma de ambas alturas para votar con un solo toque sin perder la navegación.
 - `100dvh` en lugar de `100vh`, y `env(safe-area-inset-*)` en todo lo anclado.
+
+### Recreo durante la votación
+
+Quien facilita abre o cierra el recreo para toda la sala. Cada persona puede
+mover su avatar tocando el suelo, usando las flechas con el suelo enfocado
+o activando una de las cuatro estaciones. La cafetera muestra una taza y los
+avatares cercanos saludan. La pausa es visual y permite votar o cambiar de carta.
+Los desplazamientos son inmediatos con movimiento reducido o efectos desactivados.
+Al revelar, el recreo desaparece y los votos se muestran en la mesa.
+
+### Límites de la sala
+
+Antes de cerrar, quien facilita ve cuántas personas siguen conectadas y qué
+ocurrirá. Al cerrar, quien está dentro recibe el aviso y quien estaba
+desconectado encuentra la sala cerrada al reconectar. Una sala llena indica su
+tope y permite volver a intentarlo. La expulsión explica que la sala sigue
+abierta y no ofrece reintentar. Cada puerta lleva a Mis salas o al inicio según
+haya sesión. [Capturas](screenshots/limits/).
+
+### Páginas de error
+
+Un enlace mal copiado lleva a la 404, que conserva la navegación y ofrece Mis salas
+o el inicio según haya sesión. La 500 es autónoma: no depende de la base de datos,
+de los estáticos ni de JavaScript, sigue el tema del sistema y no promete nada
+sobre el estado de la sala. [Capturas](screenshots/errors/).

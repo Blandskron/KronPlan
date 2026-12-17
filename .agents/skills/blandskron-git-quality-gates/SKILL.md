@@ -32,4 +32,4 @@ Entrega resultados por gate, comandos, SHA, omisiones justificadas y enlaces. Fa
 - [AGENTS.md](../../../AGENTS.md)
 - [.github/workflows/ci.yml](../../../.github/workflows/ci.yml)
 - [docs/TESTING.md](../../../docs/TESTING.md)
-- [docs/SECURITY.md](../../../docs/SECURITY.md)
+- [SECURITY.md](../../../SECURITY.md)

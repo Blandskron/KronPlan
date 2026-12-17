@@ -1,8 +1,8 @@
 # Auditoría de adopción de GitFlow
 
 BLK-ENG-001 v1.0, anexo A.1, perfil B y ADR-010. Responsable de auditoría y remediación
-en KronPlan: Blandskron. Mantener el informe fechado en la PR, las acciones pendientes
-en [PLAN](../../PLAN.md) y los procedimientos en [AGENTS](../../AGENTS.md).
+en KronPlan: Blandskron. Mantener el informe fechado y las acciones de seguimiento
+en la PR y los procedimientos en [AGENTS](../../AGENTS.md).
 
 ## Reproducir sin modificar el remoto
 
@@ -47,7 +47,7 @@ Aplicar la skill hygiene. Revisar al día hábil siguiente las temporales fusion
 solicitar revisión a los 7 días sin actividad y acordar resolución a los 14.
 Nunca inferir permiso de borrado de un resultado de auditoría.
 
-**Cada mes y al cierre del ciclo**, contrastar las [reglas propuestas](PROTECTIONS.md)
+**Cada mes y al cierre del ciclo**, contrastar las [reglas documentadas](PROTECTIONS.md)
 con las efectivas de ambas ramas, tags, permisos, CODEOWNERS, checks y conversaciones.
 Registrar si faltan revisores elegibles. Para una ventana UTC de hasta 20 PR, sustituir
 las fechas del ejemplo y ejecutar con GitHub CLI autenticada en modo de lectura.

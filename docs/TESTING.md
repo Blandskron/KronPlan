@@ -44,7 +44,32 @@ no quiere:
   detectaría una llamada cruda al ORM colándose en un método async del consumer, y eso vale la pena
   conservarlo en la corrida normal.
 
-**Qué cubren, y dónde está el límite.** `live_server` es WSGI, así que no hay WebSocket:
+### Ronda con WebSockets reales
+
+[La prueba ASGI](../rooms/test_round_asgi.py) arranca Daphne en un proceso local con
+SQLite temporal, migraciones e InMemoryChannelLayer. Dos contextos de Chromium separados
+registran al facilitador, crean una sala y acceden por invitación. Comprueba los mensajes
+recibidos y las cartas ocultas antes y después de reconectar, la recuperación del voto
+propio, la revelación y la nueva ronda. No requiere credenciales ni servicios externos.
+No sustituye una prueba distribuida con Redis y PostgreSQL.
+
+[Los controles de ronda](../rooms/test_controls.py) verifican un contraste mínimo
+de 4,5 a 1 en los textos de Revelar y Nueva ronda en ambos temas.
+
+Para medir la portada pública sin sesión, usar la imagen con estáticos recopilados y
+`DJANGO_DEBUG=False`. Ejecutar en una instancia local aislada que sirva la portada en
+el puerto indicado, con Chrome instalado y sin extensiones.
+
+```bash
+npx --yes lighthouse@13.9.0 http://127.0.0.1:18755/ --chrome-flags="--headless=new --disable-extensions" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=stdout
+```
+
+Exigir rendimiento móvil ≥95 y 100 en accesibilidad, buenas prácticas y SEO.
+Un informe sin traza válida no permite evaluar rendimiento. Conservar las cifras en la PR.
+
+### Pruebas de interfaz con WSGI
+
+Las demás pruebas con `live_server` usan WSGI, sin WebSocket.
 
 - Se ejercita de verdad todo lo que ocurre al cargar: asientos sobre el anillo (sin solapes ni
   desbordes, de 2 a 14 personas), el abanico, la identidad, el contador del paño, la accesibilidad,

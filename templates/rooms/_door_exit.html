@@ -1,0 +1,6 @@
+{# Salida de las puertas de la sala: una cuenta vuelve a sus salas, un invitado al inicio. #}
+{% if user.is_authenticated %}
+<a href="{% url 'dashboard' %}" class="button {% if primary %}button-primary{% else %}button-secondary{% endif %}">Ir a Mis salas</a>
+{% else %}
+<a href="{% url 'home' %}" class="button {% if primary %}button-primary{% else %}button-secondary{% endif %}">Ir al inicio</a>
+{% endif %}

@@ -44,19 +44,37 @@ def table(django_user_model):
 
     def seat(count, votes=None):
         """Add `count` guests, optionally with votes, and return them."""
-        names = ["Ana", "Bruno", "Carla", "Diego", "Elena", "Fabio",
-                 "Gina", "Hugo", "Iris", "Jon", "Kira", "Leo", "Mara", "Nil", "Olga"]
+        names = [
+            "Ana",
+            "Bruno",
+            "Carla",
+            "Diego",
+            "Elena",
+            "Fabio",
+            "Gina",
+            "Hugo",
+            "Iris",
+            "Jon",
+            "Kira",
+            "Leo",
+            "Mara",
+            "Nil",
+            "Olga",
+        ]
         pets = ["gato", "perro", "axolote", "capibara", "dragon", "rana"]
         guests = []
         for index in range(count):
-            guests.append(Participant.objects.create(
-                room=room,
-                display_name=names[index % len(names)] + ("" if index < len(names) else str(index)),
-                pet=pets[index % len(pets)],
-                color_index=index % 7,
-                connection_count=1,
-                current_vote=(votes[index] if votes and index < len(votes) else None),
-            ))
+            guests.append(
+                Participant.objects.create(
+                    room=room,
+                    display_name=names[index % len(names)]
+                    + ("" if index < len(names) else str(index)),
+                    pet=pets[index % len(pets)],
+                    color_index=index % 7,
+                    connection_count=1,
+                    current_vote=(votes[index] if votes and index < len(votes) else None),
+                )
+            )
         return guests
 
     return {"owner": owner, "room": room, "me": me, "seat": seat}
@@ -73,8 +91,7 @@ def enter_room(live_server, page, table, width=1440, height=900):
     page.wait_for_selector(".table-seat")
     # layoutSeats() runs at the end of the inline script; wait for its output.
     page.wait_for_function(
-        "() => document.querySelector('.table-seat')"
-        ".style.getPropertyValue('--seat-angle') !== ''"
+        "() => document.querySelector('.table-seat').style.getPropertyValue('--seat-angle') !== ''"
     )
 
 
@@ -82,6 +99,7 @@ def enter_room(live_server, page, table, width=1440, height=900):
 # The ring. This is the regression that phase 1 existed to fix: seats used to be
 # pinned to eight hardcoded positions and the ninth broke the layout.
 # --------------------------------------------------------------------------- #
+
 
 @pytest.mark.parametrize("people", [2, 3, 5, 8, 9, 12, 14])
 def test_the_ring_never_overlaps_or_leaves_the_stage(live_server, page, table, people):
@@ -147,6 +165,7 @@ def test_seats_are_spread_around_the_whole_ring(live_server, page, table):
 # The hand and the felt
 # --------------------------------------------------------------------------- #
 
+
 def test_the_deck_is_a_fan_not_a_row(live_server, page, table):
     enter_room(live_server, page, table)
 
@@ -183,6 +202,7 @@ def test_the_monogram_is_gone_from_the_felt(live_server, page, table):
 # --------------------------------------------------------------------------- #
 # Identity
 # --------------------------------------------------------------------------- #
+
 
 def test_every_seat_is_drawn_with_its_own_pet_and_colour(live_server, page, table):
     table["seat"](6)
@@ -235,6 +255,7 @@ def test_only_other_people_are_aim_targets(live_server, page, table):
 # --------------------------------------------------------------------------- #
 # The reveal, which is the emotional peak and had the least choreography
 # --------------------------------------------------------------------------- #
+
 
 def test_the_reveal_counts_down_then_turns_the_cards_one_by_one(live_server, page, table):
     table["seat"](5, votes=["8", "5", "8", "13", "8"])
@@ -320,13 +341,12 @@ def test_unanimity_lights_the_felt(live_server, page, table):
 # The playful layer
 # --------------------------------------------------------------------------- #
 
+
 def test_a_thrown_object_lands_and_clears_the_felt_afterwards(live_server, page, table):
     guests = table["seat"](3)
     enter_room(live_server, page, table)
 
-    page.evaluate(
-        "target => playThrow(myParticipantId, target, 'tomate')", guests[0].id
-    )
+    page.evaluate("target => playThrow(myParticipantId, target, 'tomate')", guests[0].id)
     page.wait_for_selector(".throw-decal", timeout=8000)
 
     landed = page.evaluate("""() => ({
@@ -382,6 +402,7 @@ def test_effects_off_stops_drawing_without_stopping_the_room(live_server, page, 
 # --------------------------------------------------------------------------- #
 # The recess
 # --------------------------------------------------------------------------- #
+
 
 def test_the_recess_sits_over_the_table_without_taking_the_hand_away(live_server, page, table):
     table["seat"](4)
@@ -461,6 +482,7 @@ def test_closing_the_recess_puts_everyone_back_in_their_seat(live_server, page, 
 # --------------------------------------------------------------------------- #
 # States that used to look broken, and accessibility
 # --------------------------------------------------------------------------- #
+
 
 def test_one_person_at_the_table_is_a_normal_state(live_server, page, table):
     enter_room(live_server, page, table)
@@ -583,6 +605,7 @@ def test_a_phone_never_scrolls_sideways(live_server, page, table):
 # Lo que se protege aquí es que ninguna de las dos tape lo que hay debajo.
 # --------------------------------------------------------------------------- #
 
+
 def sign_in(live_server, page, table, width=390, height=844):
     """Sign in as the facilitator and land on the dashboard."""
     page.set_viewport_size({"width": width, "height": height})
@@ -698,6 +721,7 @@ def test_the_desktop_keeps_the_hand_in_flow_and_the_tab_bar_away(live_server, pa
 # WebSocket lo cubren los tests del consumer; aquí se protege lo que sólo se ve
 # midiendo el DOM real.
 # --------------------------------------------------------------------------- #
+
 
 def test_the_expel_button_never_changes_the_size_of_a_seat(live_server, page, table):
     """La regresión que este test existe para impedir.
@@ -870,5 +894,19 @@ def test_websocket_status_handles_reconnect_and_removal(live_server, page, table
     page.evaluate("() => { ws.onclose({code: 1006}); }")
     assert page.text_content("#ws-status .connection-label") == "Reconectando"
 
-    page.evaluate("() => { ws.onclose({code: 4403}); }")
-    assert page.text_content("#ws-status .connection-label") == "Fuera de la sala"
+    # Un 4403 sin aviso previo recarga una vez para que la vista muestre la puerta.
+    with page.expect_navigation():
+        page.evaluate("() => { ws.onclose({code: 4403}); }")
+    page.wait_for_selector(".table-seat")
+
+    # Si la vista vuelve a servir la mesa, un segundo 4403 no entra en bucle.
+    label = page.evaluate(
+        """() => {
+            window.stayed = true;
+            ws.onclose({code: 4403});
+            return document.querySelector('#ws-status .connection-label').textContent;
+        }"""
+    )
+    assert label == "Fuera de la sala"
+    page.wait_for_timeout(500)
+    assert page.evaluate("() => window.stayed === true"), "el 4403 recargó en bucle"

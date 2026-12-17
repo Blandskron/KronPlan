@@ -58,7 +58,7 @@
                     </fieldset>
                 </div>
             </details>
-            <span id="ws-status" class="connection-state" title="Conectando"><span aria-hidden="true"></span><span class="connection-label">Conectando</span></span>
+            <span id="ws-status" class="connection-state" role="status" aria-atomic="true" title="Conectando"><span aria-hidden="true"></span><span class="connection-label">Conectando</span></span>
             <button class="room-button room-button-secondary" type="button" id="share-room" data-url="{% url 'room_detail' room.public_id %}"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-share"></use></svg> Compartir</button>
         </div>
     </header>
@@ -78,7 +78,7 @@
             {% endif %}
             <ul class="room-issue-list" id="room-issues">
                 {% for issue in issues %}
-                    <li class="room-issue {% if room.active_issue_id == issue.id %}is-active{% endif %}" data-issue-id="{{ issue.id }}">
+                    <li class="room-issue {% if room.active_issue_id == issue.id %}is-active{% endif %}" data-issue-id="{{ issue.id }}" data-state="{{ issue.status }}">
                         <div>
                             <small>{% if issue.status == 'estimated' %}Estimado · {{ issue.final_result }}{% elif room.active_issue_id == issue.id %}En estimación{% else %}Pendiente{% endif %}</small>
                             <span>{{ issue.title }}</span>
@@ -88,7 +88,7 @@
                         {% endif %}
                     </li>
                 {% empty %}
-                    <li class="issues-empty">Añade una historia para comenzar.</li>
+                    <li class="issues-empty">Puedes votar sin historia.</li>
                 {% endfor %}
             </ul>
             {% if is_owner and room.status == 'active' %}
@@ -100,14 +100,14 @@
         </details>
 
         <section class="poker-table-card" id="poker-table-card">
-            <div class="round-heading" id="active-issue-display">
+            <div class="round-heading" id="active-issue-display" tabindex="-1" aria-live="polite" aria-atomic="true">
                 <div class="round-status {% if room.voting_status == 'revealed' %}is-revealed{% endif %}"><span aria-hidden="true"></span><span id="round-label">{% if room.voting_status == 'revealed' %}Votos revelados{% else %}Votación abierta{% endif %}</span></div>
                 {% if room.active_issue %}
                     <h1>{{ room.active_issue.title }}</h1>
                     <p>{{ room.active_issue.description }}</p>
                 {% else %}
                     <h1>Estimación libre</h1>
-                    <p>Vota directamente o añade una historia para organizar la sesión.</p>
+                    <p>{% if is_owner %}Vota directamente o añade una historia para organizar la sesión.{% else %}Elige una carta para votar sin una historia activa.{% endif %}</p>
                 {% endif %}
             </div>
 
@@ -123,10 +123,6 @@
                     <span class="seat-pet" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#pet-{{ participant.identity.pet }}"></use></svg></span>
                     <strong>Por ahora estáis tu mascota y tú</strong>
                     <span>Comparte el enlace de la sala y el resto irá tomando asiento a tu alrededor.</span>
-                </div>
-                <div class="recess-layer" id="recess-layer">
-                    <div class="recess-floor" id="recess-floor" role="application" tabindex="-1" aria-label="Recreo: usa las flechas para moverte por la sala"></div>
-                    <span class="recess-note">Recreo · la votación sigue abierta</span>
                 </div>
                 <div class="table-seats" id="participants-list" aria-live="polite">
                     {% for p in participants %}{% with ident=p.identity %}
@@ -145,7 +141,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="seat-name">{{ p.display_name }}{% if p.user_id == room.owner_id %}<span class="seat-crown" title="Lleva esta sala">Facilita</span>{% endif %}{% if p.id == participant.id %}<span>Tú</span>{% endif %}</div>
+                            <button type="button" class="seat-name" aria-haspopup="dialog" title="{{ p.display_name }}">
+                                {% if p.user_id == room.owner_id %}<span class="seat-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seat-host"></use></svg><span class="sr-only">Facilita</span></span>{% endif %}
+                                <bdi>{{ p.display_name }}</bdi>
+                                {% if p.id == participant.id %}<span class="seat-self">Tú</span>{% endif %}
+                            </button>
                             <div class="seat-state" id="state-status-{{ p.id }}">{% if p.current_vote %}{% if p.id == participant.id %}Tu voto{% else %}Votó{% endif %}{% else %}Pensando{% endif %}</div>
                             {% if is_owner and p.id != participant.id %}
                                 <button class="seat-reminder" type="button" hidden data-remind="{{ p.id }}">Recordar</button>
@@ -161,15 +161,31 @@
                 </div>
             </div>
 
-            <div class="round-result" id="round-result" hidden>
-                <div class="result-figures">
-                    <span class="result-figure"><strong id="result-average">—</strong><span>Promedio</span></span>
-                    <span class="result-figure"><strong id="result-range">—</strong><span>Rango</span></span>
-                    <span class="result-figure"><strong id="result-count">—</strong><span>Votos</span></span>
-                    <p class="result-verdict" id="result-verdict"></p>
+            <section class="recess-layer" id="recess-layer" aria-label="Recreo">
+                <div class="recess-floor" id="recess-floor" role="application" tabindex="0"
+                     aria-label="Mover mi avatar con las flechas" aria-describedby="recess-note"></div>
+                <div class="recess-note" id="recess-note">
+                    <strong>Recreo</strong> · Puedes seguir votando
+                    <span>Toca el suelo o usa las flechas</span>
                 </div>
-                <ul class="result-bars" id="result-bars"></ul>
-            </div>
+            </section>
+
+            <section class="round-result" id="round-result" aria-labelledby="result-title" hidden>
+                <header class="result-heading">
+                    <h2 id="result-title">Resultados</h2>
+                    <p class="result-verdict" id="result-verdict"></p>
+                </header>
+                <div class="result-summary">
+                    <dl class="result-figures">
+                        <div><dt>Promedio</dt><dd id="result-average"></dd></div>
+                        <div><dt>Rango</dt><dd id="result-range"></dd></div>
+                        <div><dt>Votos</dt><dd id="result-count"></dd></div>
+                    </dl>
+                    <p id="result-note"></p>
+                </div>
+                <ul class="result-bars" id="result-bars" aria-label="Distribución por carta"></ul>
+            </section>
+            <span class="sr-only" id="result-announcement" role="status" aria-atomic="true"></span>
 
             <div class="room-controls">
                 {% if is_owner %}
@@ -177,7 +193,10 @@
                     <button class="room-button room-button-secondary" id="reset-button" type="button"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg> Nueva ronda</button>
                     <div id="finish-issue-panel" class="finish-issue" {% if room.voting_status != 'revealed' or not room.active_issue %}hidden{% endif %}>
                         <label class="sr-only" for="final-result-input">Estimación final</label>
-                        <input type="text" id="final-result-input" placeholder="Estimación final" inputmode="decimal">
+                        <select id="final-result-input" required>
+                            <option value="">Estimación final</option>
+                            {% for card in deck_cards %}<option value="{{ card }}">{% if card == 'Coffee' %}Café{% else %}{{ card }}{% endif %}</option>{% endfor %}
+                        </select>
                         <button class="room-button room-button-primary" type="button" id="finish-issue-button">Guardar</button>
                     </div>
                 {% endif %}
@@ -185,10 +204,16 @@
         </section>
 
         <section class="room-deck-wrap" aria-label="Tu baraja" id="room-deck-wrap">
-            <div class="deck-heading"><div><span class="deck-eyebrow">Tu baraja</span><strong>Elige una carta</strong></div><span id="deck-help">Tu elección permanece privada hasta el reveal.</span></div>
-            <div class="deck" id="deck">
+            <div class="deck-heading">
+                <div>
+                    <span class="deck-eyebrow">Tu baraja · <span id="deck-size">{{ deck_cards|length }}</span> cartas</span>
+                    <strong id="deck-status" role="status" aria-atomic="true">Elige una carta</strong>
+                </div>
+                <span id="deck-help">Solo tú ves tu elección hasta que se revelen los votos.</span>
+            </div>
+            <div class="deck" id="deck" role="group" aria-label="Cartas de estimación" aria-describedby="deck-help">
                 {% for card in deck_cards %}
-                    <button class="poker-card {% if card == 'Coffee' %}is-wide-value{% endif %}" type="button" style="--card-index: {{ forloop.counter0 }}; --card-total: {{ deck_cards|length }};" aria-label="Votar {{ card }}" aria-pressed="false" data-card="{{ card }}" {% if room.voting_status == 'revealed' %}disabled{% endif %}><span>{{ card }}</span></button>
+                    <button class="poker-card {% if card == 'Coffee' %}is-wide-value{% endif %}" type="button" style="--card-index: {{ forloop.counter0 }}; --card-total: {{ deck_cards|length }};" aria-label="Votar {% if card == 'Coffee' %}pausa para café{% elif card == '?' %}sin información suficiente{% else %}{{ card }}{% endif %}" aria-pressed="false" data-card="{{ card }}" {% if room.voting_status == 'revealed' %}disabled{% endif %}><span>{% if card == 'Coffee' %}☕{% else %}{{ card }}{% endif %}</span></button>
                 {% endfor %}
             </div>
             <div class="throw-tray" id="throw-tray" role="group" aria-label="Objeto para lanzar" {% if not room.allow_playful_actions %}hidden{% endif %}>
@@ -202,6 +227,11 @@
     </div>
 </section>
 {% include "partials/_notice.html" only %}
+<dialog id="seat-details" class="confirm-dialog" aria-labelledby="seat-full-name">
+    <h2 id="seat-full-name" dir="auto"></h2>
+    <p></p>
+    <form method="dialog"><button class="button button-primary">Cerrar</button></form>
+</dialog>
 <dialog id="manual-invite" class="confirm-dialog" aria-labelledby="invite-title">
     <h2 id="invite-title">Enlace de invitación</h2>
     <p id="invite-help">El navegador no pudo copiar el enlace. Selecciónalo y copia el texto para compartirlo con tu equipo.</p>
@@ -218,7 +248,9 @@ const myParticipantId = {{ participant.id }};
 const isFacilitator = {{ is_owner|yesno:"true,false" }};
 const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
 const wsUrl = protocol + window.location.host + '/ws/room/' + publicId + '/';
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = motionPreference.matches;
+motionPreference.addEventListener('change', event => { reduceMotion = event.matches; });
 const STAGGER = 70;
 let ws;
 let myCurrentVote = null;
@@ -256,6 +288,7 @@ let votingStatus = "{{ room.voting_status }}";
 let deckExpanded = {{ deck_expanded|yesno:"true,false" }};
 /* Una vez expulsado no se vuelve a marcar: corta el bucle de reconexión. */
 let wasRemoved = false;
+const vetoKey = 'kronplan-veto-' + publicId;
 
 let toastTimeout;
 function showToast(message, isError = false) {
@@ -324,6 +357,7 @@ function layoutSeats() {
 
     /* Radii come from the room the seats actually leave, not from a fixed
        percentage: that is what keeps the outermost seat inside the stage. */
+    stage.classList.remove('is-packed');
     const box = stage.getBoundingClientRect();
     let widest = 0;
     let tallest = 0;
@@ -333,10 +367,26 @@ function layoutSeats() {
         if (rect.height > tallest) tallest = rect.height;
     });
     const rx = Math.max(40, (box.width - widest) / 2 - 4);
-    const ry = Math.max(30, (box.height - tallest) / 2 - 4);
+    // Give adjacent seats enough space before falling back to rows on a full table.
+    let ry = Math.max(30, (box.height - tallest) / 2 - 4);
+    let angles = ringAngles(total, rx, ry);
+    if (total > 1 && window.matchMedia('(min-width: 701px)').matches) {
+        const crowded = () => angles.some((a, i) => {
+            const b = angles[(i + 1) % total];
+            return Math.abs(rx * (Math.cos(a) - Math.cos(b))) < widest + 4 &&
+                Math.abs(ry * (Math.sin(a) - Math.sin(b))) < tallest + 4;
+        });
+        let height = metrics.stage;
+        while (crowded() && height < 620) {
+            height += 40;
+            ry += 20;
+            angles = ringAngles(total, rx, ry);
+        }
+        stage.style.setProperty('--stage-h', height + 'px');
+        stage.classList.toggle('is-packed', crowded());
+    }
     stage.style.setProperty('--ring-rx', rx.toFixed(1) + 'px');
     stage.style.setProperty('--ring-ry', ry.toFixed(1) + 'px');
-    const angles = ringAngles(total, rx, ry);
 
     const mine = seats.findIndex(seat => Number(seat.dataset.participantId) === myParticipantId);
     const offset = mine < 0 ? 0 : mine;
@@ -352,13 +402,7 @@ window.addEventListener('resize', () => {
     window.clearTimeout(relayoutTimer);
     relayoutTimer = window.setTimeout(() => {
         layoutSeats();
-        /* Seats moved, so the walkers' way home moved with them. */
-        if (walkers.size) {
-            seatList().forEach(seat => {
-                const walker = walkers.get(Number(seat.dataset.participantId));
-                if (walker) walker.home = seatNormalised(seat);
-            });
-        }
+        if (recessOpen) drawWalkers();
     }, 120);
 });
 
@@ -459,18 +503,28 @@ function createParticipantCard(participant) {
     inner.append(back, front);
     card.append(inner);
     figure.append(card);
-    const name = document.createElement('div');
+    const name = document.createElement('button');
+    name.type = 'button';
     name.className = 'seat-name';
-    name.textContent = participant.display_name;
+    name.setAttribute('aria-haspopup', 'dialog');
+    name.title = participant.display_name;
     if (participant.is_facilitator) {
         const crown = document.createElement('span');
         crown.className = 'seat-crown';
-        crown.title = 'Lleva esta sala';
-        crown.textContent = 'Facilita';
+        const icon = svgSymbol('0 0 24 24', '#seat-host');
+        icon.setAttribute('aria-hidden', 'true');
+        const role = document.createElement('span');
+        role.className = 'sr-only';
+        role.textContent = 'Facilita';
+        crown.append(icon, role);
         name.append(crown);
     }
+    const label = document.createElement('bdi');
+    label.textContent = participant.display_name;
+    name.append(label);
     if (isMe) {
         const me = document.createElement('span');
+        me.className = 'seat-self';
         me.textContent = 'Tú';
         name.append(me);
         seat.classList.add('is-me');
@@ -480,8 +534,6 @@ function createParticipantCard(participant) {
     state.id = 'state-status-' + participant.id;
     state.textContent = 'Pensando';
     seat.append(figure, name, state);
-    applyIdentity(seat, participant);
-    syncThrowTargets();
     if (isFacilitator && participant.id !== myParticipantId) {
         const reminder = document.createElement('button');
         reminder.className = 'seat-reminder';
@@ -502,6 +554,13 @@ function createParticipantCard(participant) {
         seat.append(expel);
     }
     return seat;
+}
+
+function discardSeat(seat) {
+    const id = Number(seat.dataset.participantId);
+    walkers.get(id)?.node.remove();
+    walkers.delete(id);
+    seat.remove();
 }
 
 function renderParticipant(participant) {
@@ -535,73 +594,91 @@ function renderParticipant(participant) {
     syncTableMarks();
 }
 
-function renderActiveIssue(issue) {
+function renderActiveIssue(issue, finished = null) {
     const display = document.getElementById('active-issue-display');
-    display.replaceChildren();
-    const status = document.createElement('div');
-    status.className = 'round-status' + (votingStatus === 'revealed' ? ' is-revealed' : '');
-    const dot = document.createElement('span');
-    dot.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.id = 'round-label';
-    label.textContent = votingStatus === 'revealed' ? 'Votos revelados' : issue ? 'Votación abierta' : 'Estimación libre';
-    status.append(dot, label);
-    const title = document.createElement('h1');
-    title.textContent = issue ? issue.title : 'Esperando una historia';
-    const description = document.createElement('p');
-    description.textContent = issue ? issue.description : 'El facilitador seleccionará la siguiente historia a estimar.';
-    display.append(status, title, description);
+    display.querySelector('.round-status').classList.toggle('is-revealed', votingStatus === 'revealed');
+    display.querySelector('#round-label').textContent = votingStatus === 'revealed' ? 'Votos revelados' : 'Votación abierta';
+    display.querySelector('h1').textContent = issue ? issue.title : 'Estimación libre';
+    const hint = isFacilitator ? 'Vota directamente o añade una historia para organizar la sesión.'
+        : 'Elige una carta para votar sin una historia activa.';
+    display.querySelector('p').textContent = issue ? issue.description : hint;
+    document.querySelectorAll('.room-issue').forEach(item => {
+        const id = Number(item.dataset.issueId);
+        const active = id === issue?.id;
+        item.classList.toggle('is-active', active);
+        const label = item.querySelector('small');
+        if (id === finished?.id) {
+            item.dataset.state = 'estimated';
+            label.textContent = 'Estimado · ' + finished.final_result;
+            item.querySelector('[data-activate-issue]')?.remove();
+        } else if (item.dataset.state !== 'estimated') {
+            label.textContent = active ? 'En estimación' : 'Pendiente';
+        }
+    });
 }
 
 /* The round result is the emotional peak: a figure, a range, a verdict and the
    distribution, so a split table can see *where* it split. */
-function setResults(results, participants) {
+function setResults(results, participants = []) {
     const panel = document.getElementById('round-result');
+    const bars = document.getElementById('result-bars');
+    const verdict = document.getElementById('result-verdict');
+    const announcement = document.getElementById('result-announcement');
+    const average = document.getElementById('result-average');
+    const range = document.getElementById('result-range');
+    const count = document.getElementById('result-count');
+    const note = document.getElementById('result-note');
+    bars.replaceChildren();
+    verdict.className = 'result-verdict';
     if (!results) {
         panel.hidden = true;
-        document.getElementById('result-bars').replaceChildren();
+        for (const field of [verdict, average, range, count, note, announcement]) field.textContent = '';
+        const estimate = document.getElementById('final-result-input');
+        if (estimate) estimate.value = '';
         return;
     }
-    const votes = (participants || []).filter(p => p.has_voted && p.current_vote).map(p => String(p.current_vote));
-    const numbers = votes.map(Number).filter(value => !Number.isNaN(value));
-    document.getElementById('result-average').textContent = results.average === null ? '—' : results.average;
-    document.getElementById('result-range').textContent = numbers.length > 1
-        ? Math.min.apply(null, numbers) + '–' + Math.max.apply(null, numbers)
-        : '—';
-    document.getElementById('result-count').textContent = results.vote_count;
-    const verdict = document.getElementById('result-verdict');
-    verdict.textContent = results.has_consensus ? 'Consenso' : 'Sin consenso';
-    verdict.className = 'result-verdict ' + (results.has_consensus ? 'is-consensus' : 'is-split');
+
+    const votes = participants.filter(p => p.has_voted && p.current_vote != null).map(p => String(p.current_vote));
+    const numbers = votes.map(Number).filter(Number.isFinite);
+    const low = Math.min(...numbers);
+    const high = Math.max(...numbers);
+    const total = results.vote_count;
+    const numeric = results.numeric_vote_count;
+    average.textContent = results.average ?? '—';
+    range.textContent = numbers.length ? (low === high ? low : low + '–' + high) : '—';
+    count.textContent = total;
+    verdict.textContent = !total ? 'Sin votos' : results.has_consensus ? 'Consenso' : 'Sin consenso';
+    if (total) verdict.classList.add(results.has_consensus ? 'is-consensus' : 'is-split');
+    note.textContent = !total ? 'Nadie votó en esta ronda.'
+        : !numeric ? 'Sin cartas numéricas para calcular el promedio.'
+        : numeric === total ? 'Todas las cartas cuentan para el promedio.'
+        : 'El promedio incluye ' + numeric + (numeric === 1 ? ' voto numérico.' : ' votos numéricos.');
 
     const counts = new Map();
     votes.forEach(vote => counts.set(vote, (counts.get(vote) || 0) + 1));
-    const keys = Array.from(counts.keys()).sort((a, b) => {
-        const na = Number(a), nb = Number(b);
-        if (Number.isNaN(na) && Number.isNaN(nb)) return a.localeCompare(b);
-        if (Number.isNaN(na)) return 1;
-        if (Number.isNaN(nb)) return -1;
-        return na - nb;
+    const keys = [...counts.keys()].sort((a, b) => {
+        const rank = value => Number.isFinite(Number(value)) ? Number(value) : Infinity;
+        return rank(a) - rank(b) || a.localeCompare(b, 'es');
     });
-    const peak = Math.max.apply(null, [1].concat(Array.from(counts.values())));
-    const low = numbers.length ? String(Math.min.apply(null, numbers)) : null;
-    const high = numbers.length ? String(Math.max.apply(null, numbers)) : null;
-    const bars = document.getElementById('result-bars');
-    bars.replaceChildren();
-    keys.forEach((key, index) => {
+    for (const key of keys) {
+        const amount = counts.get(key);
+        const percent = Math.round(amount * 100 / total);
         const item = document.createElement('li');
-        const isEdge = !results.has_consensus && numbers.length > 1 && (key === low || key === high);
-        item.className = 'result-bar' + (isEdge ? ' is-edge' : '');
-        item.style.setProperty('--bar-index', String(index));
-        const fill = document.createElement('b');
-        fill.style.height = Math.round((counts.get(key) / peak) * 44 + 6) + 'px';
+        const edge = low !== high && (Number(key) === low || Number(key) === high);
+        item.className = 'result-bar' + (edge ? ' is-edge' : '');
         const value = document.createElement('span');
-        value.textContent = key;
+        value.textContent = key === 'Coffee' ? 'Café' : key;
+        const track = document.createElement('b');
+        track.setAttribute('aria-hidden', 'true');
+        track.style.setProperty('--share', percent + '%');
         const many = document.createElement('small');
-        many.textContent = '×' + counts.get(key);
-        item.append(fill, value, many);
+        many.textContent = amount + (amount === 1 ? ' voto' : ' votos') + ' · ' + percent + ' %';
+        item.append(value, track, many);
         bars.append(item);
-    });
+    }
     panel.hidden = false;
+    announcement.textContent = verdict.textContent + '. ' + total + (total === 1 ? ' voto.' : ' votos.')
+        + (numeric ? ' Promedio ' + average.textContent + '.' : '');
 }
 
 function updateControls(activeIssue) {
@@ -612,9 +689,13 @@ function updateControls(activeIssue) {
     document.querySelectorAll('.poker-card').forEach(card => {
         card.disabled = votingStatus === 'revealed';
     });
-    document.getElementById('deck-help').textContent = votingStatus === 'revealed'
-        ? 'Los votos están sobre la mesa. Inicia una nueva ronda para continuar.'
-        : 'Tu elección permanece privada hasta el reveal.';
+    syncSelectedCard();
+}
+
+function cardLabel(card) {
+    if (card === 'Coffee') return 'pausa para café';
+    if (card === '?') return 'sin información suficiente';
+    return card;
 }
 
 /* La mano se vuelve a repartir cuando cambia la baraja. Se reconstruye entera en
@@ -623,32 +704,66 @@ function updateControls(activeIssue) {
    de la mano anterior. */
 function renderDeck(cards) {
     const deck = document.getElementById('deck');
+    const estimate = document.getElementById('final-result-input');
+    if (estimate) {
+        const previous = estimate.value;
+        estimate.replaceChildren(new Option('Estimación final', ''));
+        for (const card of cards) estimate.add(new Option(card === 'Coffee' ? 'Café' : card, card));
+        if (cards.includes(previous)) estimate.value = previous;
+    }
+    const focused = deck.contains(document.activeElement) ? document.activeElement.dataset.card : null;
     deck.replaceChildren();
+    document.getElementById('deck-size').textContent = cards.length;
     cards.forEach((card, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'poker-card' + (card === 'Coffee' ? ' is-wide-value' : '');
         button.style.setProperty('--card-index', index);
         button.style.setProperty('--card-total', cards.length);
-        button.setAttribute('aria-label', 'Votar ' + card);
+        button.setAttribute('aria-label', 'Votar ' + cardLabel(card));
         button.setAttribute('aria-pressed', 'false');
         button.disabled = votingStatus === 'revealed';
         button.dataset.card = card;
         const value = document.createElement('span');
-        value.textContent = card;
+        value.textContent = card === 'Coffee' ? '☕' : card;
         button.append(value);
         deck.append(button);
     });
     syncSelectedCard();
+    if (focused) {
+        const index = cards.indexOf(focused);
+        const target = index >= 0 ? deck.children[index] : deck.querySelector('.selected') || deck.lastElementChild;
+        target?.focus({preventScroll: true});
+        if (target) showCard(target);
+    }
     syncDeckDock();
 }
 
+// Only scroll the hand, never move the whole table when restoring a vote.
+function showCard(card) {
+    const deck = card.parentElement;
+    const box = deck.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
+    if (rect.left < box.left + 6) deck.scrollLeft += rect.left - box.left - 6;
+    else if (rect.right > box.right - 6) deck.scrollLeft += rect.right - box.right + 6;
+}
+
 function syncSelectedCard() {
-    document.querySelectorAll('.poker-card').forEach(card => {
-        const selected = card.querySelector('span').textContent === myCurrentVote;
+    document.querySelectorAll('#deck .poker-card').forEach(card => {
+        const selected = card.dataset.card === myCurrentVote;
         card.classList.toggle('selected', selected);
         card.setAttribute('aria-pressed', String(selected));
+        if (selected) showCard(card);
     });
+    const revealed = votingStatus === 'revealed';
+    const status = revealed ? 'Votación cerrada' : myCurrentVote === null ? 'Elige una carta'
+        : 'Tu elección · ' + (myCurrentVote === 'Coffee' ? 'Café' : myCurrentVote);
+    const label = document.getElementById('deck-status');
+    if (label.textContent !== status) label.textContent = status;
+    document.getElementById('deck-help').textContent = revealed
+        ? 'Espera a que comience otra ronda.'
+        : myCurrentVote === null ? 'Solo tú ves tu elección hasta que se revelen los votos.'
+        : 'Elige otra carta para cambiar o pulsa la misma para retirar tu voto.';
 }
 
 /* Placing a vote should feel like putting a card down, so the card travels from
@@ -661,7 +776,8 @@ function travelCard(button, value) {
     const to = seat.querySelector('.participant-card').getBoundingClientRect();
     const ghost = document.createElement('div');
     ghost.className = 'card-ghost';
-    ghost.textContent = value;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = value === 'Coffee' ? '☕' : value;
     ghost.style.left = from.left + 'px';
     ghost.style.top = from.top + 'px';
     ghost.style.width = from.width + 'px';
@@ -750,9 +866,9 @@ function setSound(on) {
 function syncThrowTargets() {
     const enabled = allowPlayful;
     document.querySelectorAll('.seat-avatar[data-throw-target]').forEach(button => {
-        button.disabled = !enabled;
         const seat = button.closest('.table-seat');
-        const name = seat ? seat.querySelector('.seat-name').textContent.replace('Tú', '').trim() : '';
+        button.disabled = !enabled || seat.classList.contains('is-offline');
+        const name = seat ? seat.querySelector('.seat-name bdi').textContent : '';
         button.setAttribute('aria-label', 'Lanzar ' + (ITEM_LABELS[selectedItem] || 'algo').toLowerCase() + ' a ' + name);
     });
     const tray = document.getElementById('throw-tray');
@@ -871,24 +987,13 @@ function recessBox() {
     return document.getElementById('recess-layer').getBoundingClientRect();
 }
 
-function seatNormalised(seat) {
-    const stage = recessBox();
-    const box = seat.getBoundingClientRect();
-    if (!stage.width || !stage.height) return {x: 0.5, y: 0.5};
-    return {
-        x: Math.min(0.95, Math.max(0.05, (box.left - stage.left + box.width / 2) / stage.width)),
-        y: Math.min(0.9, Math.max(0.1, (box.top - stage.top + box.height / 2) / stage.height))
-    };
-}
-
 function buildRecess() {
     const layer = document.getElementById('recess-layer');
-    layer.querySelectorAll('.recess-spot, .recess-walker').forEach(node => node.remove());
-    walkers.clear();
-
     RECESS_SPOTS.forEach(spot => {
-        const node = document.createElement('div');
+        const node = document.createElement('button');
+        node.type = 'button';
         node.className = 'recess-spot';
+        node.addEventListener('click', () => moveMeTo(spot.x, spot.y));
         node.dataset.spot = spot.slug;
         node.style.left = (spot.x * 100) + '%';
         node.style.top = (spot.y * 100) + '%';
@@ -897,24 +1002,51 @@ function buildRecess() {
         layer.append(node);
     });
 
-    seatList().forEach(seat => {
+    syncWalkers();
+}
+
+function syncWalkers() {
+    if (!recessOpen) return;
+    const layer = document.getElementById('recess-layer');
+    const seats = seatList().filter(seat => !seat.classList.contains('is-offline'));
+    walkers.forEach((walker, id) => {
+        if (!seats.some(seat => Number(seat.dataset.participantId) === id)) {
+            walker.node.remove();
+            walkers.delete(id);
+        }
+    });
+    seats.forEach((seat, index) => {
         const id = Number(seat.dataset.participantId);
-        const home = seatNormalised(seat);
+        const previous = walkers.get(id);
+        const angle = index * Math.PI * 2 / seats.length;
+        const x = previous?.x ?? 0.5 + Math.cos(angle) * 0.23;
+        const y = previous?.y ?? 0.56 + Math.sin(angle) * 0.21;
         const node = document.createElement('div');
         const isMe = id === myParticipantId;
         node.className = 'recess-walker' + (isMe ? ' is-me' : '');
         node.style.setProperty('--seat-hue', seat.style.getPropertyValue('--seat-hue'));
         const faceHref = seat.querySelector('.seat-avatar use').getAttribute('href');
-        node.innerHTML =
-            '<span class="walker-body" aria-hidden="true">' +
-                '<svg viewBox="0 0 30 22"><use href="' + faceHref + '"></use></svg>' +
-                '<svg class="walker-mug" viewBox="0 0 24 24"><use href="#walker-mug"></use></svg>' +
-                '<span class="walker-wave">¡Hola!</span>' +
-            '</span><b>' + seat.querySelector('.seat-name').textContent.replace('Tú', '').trim() + '</b>';
+        const body = document.createElement('span');
+        body.className = 'walker-body';
+        body.setAttribute('aria-hidden', 'true');
+        const mug = svgSymbol('0 0 24 24', '#walker-mug');
+        mug.classList.add('walker-mug');
+        const wave = document.createElement('span');
+        wave.className = 'walker-wave';
+        wave.textContent = '¡Hola!';
+        body.append(svgSymbol('0 0 30 22', faceHref), mug, wave);
+        const label = document.createElement('b');
+        const name = seat.querySelector('.seat-name bdi').textContent;
+        label.textContent = isMe ? 'Tú' : name;
+        label.dir = 'auto';
+        node.title = name;
+        node.append(body, label);
+        previous?.node.remove();
         layer.append(node);
-        walkers.set(id, {node: node, home: home, x: home.x, y: home.y, tx: home.x, ty: home.y, isMe: isMe});
+        walkers.set(id, {x, y, tx: x, ty: y, ...previous, node});
     });
     drawWalkers();
+    updateProximity();
 }
 
 /* Transform, not left/top: moving eight walkers with layout properties triggers a
@@ -923,57 +1055,65 @@ function drawWalkers() {
     const box = recessBox();
     if (!box.width || !box.height) return;
     walkers.forEach(walker => {
-        walker.node.style.transform =
-            'translate(' + (walker.x * box.width) + 'px, ' + (walker.y * box.height) + 'px)';
+        const left = Math.max(40, Math.min(box.width - 40, walker.x * box.width));
+        const top = Math.max(32, Math.min(box.height - 46, walker.y * box.height));
+        walker.node.style.transform = 'translate(' + left + 'px, ' + top + 'px)';
     });
 }
 
 /* One shared loop for everyone: my own walker follows where I clicked, everyone
    else follows the last position their client relayed. */
 function stepRecess() {
+    walkerFrame = null;
     let moving = false;
     walkers.forEach(walker => {
         const dx = walker.tx - walker.x;
         const dy = walker.ty - walker.y;
         const distance = Math.hypot(dx, dy);
-        const isWalking = distance > 0.004;
+        const isWalking = !reduceMotion && effectsOn && distance > 0.004;
         if (isWalking) {
             const speed = Math.min(0.014, distance);
             walker.x += (dx / distance) * speed;
             walker.y += (dy / distance) * speed;
             moving = true;
+        } else {
+            walker.x = walker.tx;
+            walker.y = walker.ty;
         }
         walker.node.classList.toggle('is-walking', isWalking && !reduceMotion);
     });
     drawWalkers();
     updateProximity();
-    if (recessOpen || moving) {
-        walkerFrame = requestAnimationFrame(stepRecess);
-    } else {
-        walkerFrame = null;
-        closeRecessLayer();
-    }
+    if (moving) walkerFrame = requestAnimationFrame(stepRecess);
+}
+
+function startMovement() {
+    if (!walkerFrame) stepRecess();
 }
 
 function updateProximity() {
     const me = walkers.get(myParticipantId);
     if (!me) return;
-    let nearCoffee = false;
+    const coffee = RECESS_SPOTS.find(spot => spot.coffee);
+    walkers.forEach(walker => {
+        walker.node.classList.toggle('has-coffee', Math.hypot(walker.x - coffee.x, walker.y - coffee.y) < 0.09);
+    });
+    const nearCoffee = me.node.classList.contains('has-coffee');
     RECESS_SPOTS.forEach(spot => {
         const node = document.querySelector('.recess-spot[data-spot="' + spot.slug + '"]');
         if (!node) return;
         const near = Math.hypot(me.x - spot.x, me.y - spot.y) < 0.09;
         node.classList.toggle('is-near', near);
-        if (near && spot.coffee) nearCoffee = true;
+        node.setAttribute('aria-pressed', String(near));
     });
-    me.node.classList.toggle('has-coffee', nearCoffee);
+
 
     /* Standing at the coffee machine is a social signal, written as text like every
        other state. The server never treats it as one: you are still in the round. */
     const state = document.getElementById('state-status-' + myParticipantId);
     if (state) {
         if (nearCoffee && state.textContent !== 'En pausa') {
-            state.dataset.beforeRecess = state.dataset.beforeRecess || state.textContent;
+            state.dataset.beforeRecess = state.textContent;
             state.textContent = 'En pausa';
         } else if (!nearCoffee && state.dataset.beforeRecess) {
             state.textContent = state.dataset.beforeRecess;
@@ -992,39 +1132,35 @@ function moveMeTo(x, y) {
     if (!me || !recessOpen) return;
     me.tx = Math.min(0.96, Math.max(0.04, x));
     me.ty = Math.min(0.92, Math.max(0.08, y));
-    /* Eight a second is plenty for a walking avatar, and the server drops anything
-       faster rather than queueing it. */
-    const now = Date.now();
-    if (now - lastMoveSent >= 125) {
-        lastMoveSent = now;
+    startMovement();
+    // Keep the last key repeat in sync even when the server rate limit applies.
+    clearTimeout(moveTimer);
+    const publish = () => {
+        lastMoveSent = Date.now();
         send('player.move', {x: Number(me.tx.toFixed(4)), y: Number(me.ty.toFixed(4))});
-    }
+    };
+    const delay = 125 - (Date.now() - lastMoveSent);
+    if (delay > 0) moveTimer = setTimeout(publish, delay);
+    else publish();
 }
 
+let moveTimer;
 function openRecess() {
-    const stage = document.getElementById('table-stage');
-    stage.classList.add('is-recess');
-    buildRecess();
-    if (!walkerFrame) walkerFrame = requestAnimationFrame(stepRecess);
+    document.getElementById('table-stage').classList.add('is-recess');
+    if (document.querySelector('.recess-spot')) syncWalkers();
+    else buildRecess();
 }
 
-/* Everyone walks home first; the layer only disappears once they have arrived, so
-   the reveal choreography starts from a table that is actually seated. */
 function closeRecess() {
-    if (!document.getElementById('table-stage').classList.contains('is-recess')) return;
-    walkers.forEach(walker => { walker.tx = walker.home.x; walker.ty = walker.home.y; });
+    clearTimeout(moveTimer);
+    if (document.getElementById('recess-layer').contains(document.activeElement)) {
+        (document.getElementById('recess-switch') || document.querySelector('#deck button:enabled'))?.focus();
+    }
     const state = document.getElementById('state-status-' + myParticipantId);
-    if (state && state.dataset.beforeRecess) {
-        state.textContent = state.dataset.beforeRecess;
+    if (state?.dataset.beforeRecess) {
+        if (state.textContent === 'En pausa') state.textContent = state.dataset.beforeRecess;
         delete state.dataset.beforeRecess;
     }
-    if (reduceMotion || !walkerFrame) { closeRecessLayer(); return; }
-    /* The walk home is driven by the frame clock, so it also gets a deadline: a
-       throttled tab must not be left with the recess layer over the table. */
-    window.setTimeout(closeRecessLayer, 1400);
-}
-
-function closeRecessLayer() {
     const stage = document.getElementById('table-stage');
     stage.classList.remove('is-recess');
     const layer = document.getElementById('recess-layer');
@@ -1040,6 +1176,25 @@ function applyRecess(isOpen) {
     if (isOpen) openRecess(); else closeRecess();
 }
 
+// A reset or reconnect invalidates the entire reveal, including scheduled flips.
+const revealTimers = new Set();
+function scheduleReveal(callback, delay) {
+    const id = window.setTimeout(() => {
+        revealTimers.delete(id);
+        callback();
+    }, delay);
+    revealTimers.add(id);
+}
+
+function cancelReveal() {
+    revealTimers.forEach(id => window.clearTimeout(id));
+    revealTimers.clear();
+    const counter = document.getElementById('table-count');
+    counter.textContent = '';
+    counter.classList.remove('is-ticking');
+    document.getElementById('table-stage').classList.remove('is-consensus');
+}
+
 function countdown(done) {
     const counter = document.getElementById('table-count');
     let remaining = 3;
@@ -1049,7 +1204,7 @@ function countdown(done) {
         void counter.offsetWidth;
         counter.classList.add('is-ticking');
         remaining -= 1;
-        window.setTimeout(remaining > 0 ? tick : () => { counter.textContent = ''; done(); }, 430);
+        scheduleReveal(remaining > 0 ? tick : () => { counter.textContent = ''; done(); }, 430);
     };
     tick();
 }
@@ -1057,7 +1212,11 @@ function countdown(done) {
 /* Reveal choreography: a countdown so the last vote still fits, then the cards
    turn one after another around the ring, then the result lands. */
 function playReveal(participants, results) {
+    cancelReveal();
     votingStatus = 'revealed';
+    const reveal = document.getElementById('reveal-button');
+    if (reveal === document.activeElement) document.getElementById('active-issue-display').focus({preventScroll: true});
+    if (reveal) reveal.hidden = true;
     document.querySelectorAll('.poker-card').forEach(card => { card.disabled = true; });
     const seats = seatList();
     const byId = new Map(participants.map(p => [p.id, p]));
@@ -1065,13 +1224,13 @@ function playReveal(participants, results) {
         seats.forEach(seat => {
             const slot = Number(seat.style.getPropertyValue('--seat-index') || 0);
             const participant = byId.get(Number(seat.dataset.participantId));
-            window.setTimeout(() => {
+            scheduleReveal(() => {
                 if (participant) renderParticipant(participant);
                 else seat.classList.add('is-revealed');
                 playTone('flip');
             }, reduceMotion ? 0 : slot * STAGGER);
         });
-        window.setTimeout(() => {
+        scheduleReveal(() => {
             setResults(results, participants);
             updateControls(currentIssue);
             const label = document.getElementById('round-label');
@@ -1084,7 +1243,7 @@ function playReveal(participants, results) {
                 stage.classList.remove('is-consensus');
                 void stage.offsetWidth;
                 stage.classList.add('is-consensus');
-                window.setTimeout(() => stage.classList.remove('is-consensus'), 2000);
+                scheduleReveal(() => stage.classList.remove('is-consensus'), 2000);
             }
         }, reduceMotion ? 0 : seats.length * STAGGER + 420);
     };
@@ -1094,10 +1253,16 @@ function playReveal(participants, results) {
 function connect() {
     ws = new WebSocket(wsUrl);
     const status = document.getElementById('ws-status');
-    ws.onopen = () => { status.classList.add('is-live'); status.title = 'Conectado'; status.querySelector('.connection-label').textContent = 'En vivo'; };
+    function setConnection(label, live = false) {
+        status.classList.toggle('is-live', live);
+        status.title = live ? 'Conectado' : label;
+        status.querySelector('.connection-label').textContent = label;
+    }
+    ws.onopen = () => { sessionStorage.removeItem(vetoKey); setConnection('En vivo', true); };
     ws.onmessage = event => {
         const data = JSON.parse(event.data);
         if (data.type === 'room.state') {
+            cancelReveal();
             votingStatus = data.payload.room.voting_status;
             currentIssue = data.payload.active_issue;
             allowPlayful = data.payload.room.allow_playful_actions;
@@ -1105,21 +1270,34 @@ function connect() {
             if (deckSwitch) deckSwitch.setAttribute('aria-pressed', String(deckExpanded));
             const recessWas = recessOpen;
             recessOpen = data.payload.room.recess_open;
+            // A reconnect may have missed removals. Absence alone keeps the seat.
+            const roster = new Set(data.payload.participants.map(person => person.id));
+            seatList().filter(seat => !roster.has(Number(seat.dataset.participantId))).forEach(discardSeat);
             data.payload.participants.forEach(renderParticipant);
             layoutSeats();
-            myCurrentVote = data.payload.your_vote;
+            myCurrentVote = data.payload.your_vote ?? null;
             confirmedVote = myCurrentVote;
-            syncSelectedCard();
+            if (data.payload.room.deck) renderDeck(data.payload.room.deck);
             renderActiveIssue(data.payload.active_issue);
             setResults(data.payload.results, data.payload.participants);
             updateControls(data.payload.active_issue);
             syncThrowTargets();
-            if (recessOpen !== recessWas || (recessOpen && !walkers.size)) applyRecess(recessOpen);
+            if (recessOpen || recessWas) applyRecess(recessOpen);
         } else if (data.type === 'participant.joined') {
             renderParticipant(data.participant);
+            syncWalkers();
+            syncThrowTargets();
         } else if (data.type === 'participant.left') {
             const seat = document.getElementById('participant-' + data.participant_id);
-            if (seat) { seat.classList.add('is-offline'); seat.querySelector('.seat-state').textContent = 'Ausente'; }
+            if (seat) {
+                seat.classList.add('is-offline');
+                seat.classList.remove('is-thinking');
+                seat.querySelector('.seat-state').textContent = 'Ausente';
+                syncWalkers();
+                const reminder = seat.querySelector('.seat-reminder');
+                if (reminder) reminder.hidden = true;
+                syncThrowTargets();
+            }
         } else if (data.type === 'participant.voted') {
             if (data.participant_id === myParticipantId) confirmedVote = data.has_voted ? myCurrentVote : null;
             const seat = document.getElementById('participant-' + data.participant_id);
@@ -1136,12 +1314,14 @@ function connect() {
                 return;
             }
             const seat = document.getElementById('participant-' + data.participant_id);
-            if (seat) { seat.remove(); layoutSeats(); syncTableMarks(); syncThrowTargets(); }
-            walkers.delete(data.participant_id);
+            if (seat) { discardSeat(seat); layoutSeats(); syncTableMarks(); syncThrowTargets(); }
         } else if (data.type === 'room.deck_changed') {
             deckExpanded = data.expanded;
             if (deckSwitch) deckSwitch.setAttribute('aria-pressed', String(deckExpanded));
-            if (data.cleared_participant_ids.includes(myParticipantId)) {
+            if (!data.deck.includes(confirmedVote)) confirmedVote = null;
+            if (data.cleared_participant_ids.includes(myParticipantId) ||
+                (myCurrentVote !== null && !data.deck.includes(myCurrentVote))) {
+                confirmedVote = null;
                 myCurrentVote = null;
                 showToast('Tu carta ya no está en la baraja: vuelve a votar.', true);
             }
@@ -1152,11 +1332,13 @@ function connect() {
             });
         } else if (data.type === 'participant.updated') {
             renderParticipant(data.participant);
+            syncWalkers();
         } else if (data.type === 'player.moved') {
             const walker = walkers.get(data.participant_id);
             if (walker && data.participant_id !== myParticipantId) {
                 walker.tx = data.x;
                 walker.ty = data.y;
+                startMovement();
             }
         } else if (data.type === 'room.recess_changed') {
             applyRecess(data.recess_open);
@@ -1168,28 +1350,27 @@ function connect() {
             if (switcher) switcher.setAttribute('aria-pressed', String(allowPlayful));
             syncThrowTargets();
         } else if (data.type === 'room.revealed') {
+            applyRecess(false);
             playReveal(data.participants, data.results);
         } else if (data.type === 'room.resetted') {
             votingStatus = 'voting';
-            document.getElementById('table-stage').classList.remove('is-consensus');
-            document.getElementById('table-count').textContent = '';
+            cancelReveal();
             document.querySelectorAll('.table-seat').forEach(seat => renderParticipant({id: Number(seat.dataset.participantId), has_voted: false, is_online: !seat.classList.contains('is-offline'), current_vote: null}));
-            document.querySelectorAll('.poker-card').forEach(card => { card.classList.remove('selected'); card.setAttribute('aria-pressed', 'false'); });
+            confirmedVote = null;
             myCurrentVote = null;
             setResults(null);
             const label = document.getElementById('round-label');
-            if (label) label.textContent = currentIssue ? 'Votación abierta' : 'Estimación libre';
+            if (label) label.textContent = 'Votación abierta';
             const status = document.querySelector('.round-status');
             if (status) status.classList.remove('is-revealed');
             updateControls(currentIssue);
         } else if (data.type === 'issue.activated') {
             currentIssue = data.issue;
             renderActiveIssue(data.issue);
-            document.querySelectorAll('.room-issue').forEach(item => item.classList.toggle('is-active', Number(item.dataset.issueId) === data.issue.id));
             updateControls(data.issue);
         } else if (data.type === 'issue.finished') {
             currentIssue = null;
-            renderActiveIssue(null);
+            renderActiveIssue(null, data.issue);
             updateControls(false);
         } else if (data.type === 'room.closed') {
             /* El facilitador cerró la sala. Recargar deja que la vista decida qué ve
@@ -1203,21 +1384,31 @@ function connect() {
         }
     };
     ws.onclose = event => {
-        status.classList.remove('is-live');
         /* 4403 es «este socket no te corresponde»: lo manda el consumer cuando ya
            no estás en la mesa. Reintentar sería golpear la puerta cada dos segundos. */
         if (wasRemoved || event.code === 4403) {
-            status.title = 'Fuera de la sala';
-            status.querySelector('.connection-label').textContent = 'Fuera de la sala';
+            setConnection('Fuera de la sala');
+            /* Un 4403 sin aviso previo llega al reconectar tras una expulsión o un
+               cierre que ocurrieron sin conexión. La vista sabe qué puerta toca, así
+               que se recarga una vez; la marca evita un bucle si la mesa no cambia. */
+            if (!wasRemoved && event.code === 4403 && !sessionStorage.getItem(vetoKey)) {
+                sessionStorage.setItem(vetoKey, '1');
+                window.location.reload();
+            }
             return;
         }
-        status.title = 'Reconectando';
-        status.querySelector('.connection-label').textContent = 'Reconectando';
+        setConnection('Reconectando');
         window.setTimeout(connect, 2000);
     };
 }
 
-function send(type, payload = {}) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type, ...payload})); }
+function send(type, payload = {}) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({type, ...payload}));
+    } else if (type === 'vote.cast') {
+        showToast('No se envió el voto. Vuelve a votar cuando se restablezca la conexión.', true);
+    }
+}
 function castVote(value, button) {
     if (button.disabled) return;
     const next = myCurrentVote === value ? null : value;
@@ -1248,11 +1439,20 @@ removeDialog.querySelector('[data-cancel]').onclick = () => removeDialog.close()
 
 function finishIssue() {
     const input = document.getElementById('final-result-input');
-    if (input.value) { send('issue.finish', {final_result: input.value}); input.value = ''; }
+    if (input.reportValidity()) send('issue.finish', {final_result: input.value});
 }
 /* One delegated listener for the seats, so it keeps working for seats that arrive
    over the WebSocket. */
 document.getElementById('participants-list').addEventListener('click', event => {
+    const name = event.target.closest('.seat-name');
+    if (name) {
+        const dialog = document.getElementById('seat-details');
+        dialog.querySelector('h2').textContent = name.querySelector('bdi').textContent;
+        const role = name.querySelector('.seat-crown') ? 'Facilitador' : 'Participante';
+        dialog.querySelector('p').textContent = role + (name.querySelector('.seat-self') ? ' · Tú' : '');
+        dialog.showModal();
+        return;
+    }
     const aim = event.target.closest('.seat-avatar[data-throw-target]');
     if (aim && !aim.disabled) { throwAt(aim.dataset.throwTarget); return; }
     const remind = event.target.closest('.seat-reminder[data-remind]');
@@ -1272,19 +1472,22 @@ document.getElementById('deck').addEventListener('click', event => {
     if (card && !card.disabled) castVote(card.dataset.card, card);
 });
 document.getElementById('deck').addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     const cards = Array.from(document.querySelectorAll('#deck .poker-card:not(:disabled)'));
     const here = cards.indexOf(document.activeElement);
     if (here < 0 || cards.length < 2) return;
     event.preventDefault();
     const next = (here + (event.key === 'ArrowRight' ? 1 : -1) + cards.length) % cards.length;
-    cards[next].focus();
+    const target = event.key === 'Home' ? cards[0] : event.key === 'End' ? cards.at(-1) : cards[next];
+    target.focus({preventScroll: true});
+    showCard(target);
 });
 document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
     const target = event.target;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-    if (votingStatus === 'revealed' || recessOpen) return;
+    if (votingStatus === 'revealed') return;
     if (!['0', '1', '2', '3', '5', '8', '?'].includes(event.key)) return;
     const card = document.querySelector('#deck .poker-card[data-card="' + event.key + '"]:not(:disabled)');
     if (card) castVote(card.dataset.card, card);
