@@ -30,11 +30,12 @@ PETS = (
     ("rana", "Rana"),
 )
 
-COLOR_COUNT = 7
+COLOR_NAMES = ("Violeta", "Turquesa", "Verde", "Amarillo", "Rosa", "Azul", "Naranja")
+COLOR_COUNT = len(COLOR_NAMES)
 
 FACE_SLUGS = tuple(slug for slug, _ in FACES)
 PET_SLUGS = tuple(slug for slug, _ in PETS)
-COLOR_CHOICES = tuple((index, f"Color {index + 1}") for index in range(COLOR_COUNT))
+COLOR_CHOICES = tuple(enumerate(COLOR_NAMES))
 
 
 def derive_identity(seed):
