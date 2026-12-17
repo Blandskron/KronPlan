@@ -8,8 +8,7 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 11 | chore/kp-11-protecciones | — | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
-| 15 | test/kp-15-adopcion | 11 | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
+| 15 | test/kp-15-adopcion | — | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
 
 ## Fase 5 · QA y promoción
 
