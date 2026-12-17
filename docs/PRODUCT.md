@@ -47,13 +47,9 @@ Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y co
 
 ## 5. Sistema de diseño
 
-Los [tokens y roles de producto](KDS.md) definen la interfaz Django.
-La raíz `.kron` con `data-brand="kronplan"` recibe los tokens locales `--kron-*`.
-La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surface` y `--accent`.
-
-- **Temas:** oscuro por defecto, claro y sistema. La preferencia se aplica antes del CSS. Validar contraste WCAG 2.2 AA por pantalla.
-- **Tipografía:** Inter local para títulos y cuerpo, JetBrains Mono local para cartas, códigos y cifras, con respaldo del sistema.
-- **Escala, forma y movimiento:** base espacial de 4 px, radios de `8/12/16/24/999 px`, iconografía Lucide SVG (`templates/partials/_icons.html`), microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
+Los tokens, la tipografía, los temas (oscuro por defecto, claro y sistema) y los
+controles compartidos están en [KDS](KDS.md). Validar contraste WCAG 2.2 AA por pantalla
+y respetar `prefers-reduced-motion`.
 
 ### Contraste de superficies fijas
 

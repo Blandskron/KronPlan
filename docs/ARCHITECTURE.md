@@ -17,7 +17,7 @@ mantiene el envío POST con CSRF y funciona sin JavaScript. La salida también u
 
 La [guía de instalación](../README.md#instalar-kronplan) cubre SQLite y Docker Compose.
 El frontend usa plantillas, CSS y JavaScript nativo. Consulta [diseño](KDS.md),
-[pruebas](TESTING.md), [seguridad](SECURITY.md) y [decisiones](DECISIONS.md).
+[pruebas](TESTING.md), [seguridad](../SECURITY.md) y [decisiones](DECISIONS.md).
 
 ## 3. Límites de Responsabilidad
 - **Backend (Django)**: Valida todas las acciones, autoriza a los usuarios y mantiene el estado. Calcula resultados estadísticos y determina qué información es visible.
@@ -75,8 +75,7 @@ por sala en `guest_tokens`.
   acto seguido se le cierra el socket con el código `4403`; el resto de la mesa ve
   desaparecer el asiento sin recargar.
 - `room.closed`: El facilitador cerró la sala. Sin payload. Lo emite la vista HTTP de
-  cierre, que hasta entonces sólo escribía una fila: los sockets abiertos seguían vivos
-  y nadie dentro se enteraba. El cliente recarga para que la vista decida qué ve cada uno.
+  cierre y el cliente recarga para que la vista decida qué ve cada uno.
   Con la sala cerrada, el consumidor responde `4403` a cualquier socket nuevo salvo el
   del facilitador. El cliente recarga una vez ante un `4403` sin aviso previo.
 - `room.deck_changed`: El facilitador alternó entre las dos barajas. Lleva

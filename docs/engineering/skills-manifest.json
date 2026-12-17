@@ -3,7 +3,7 @@
   "annex": "A.1",
   "profile": "B",
   "exception": "ADR-010",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "adapters": {
     "codex": ".agents/skills",
     "fallback": "AGENTS.md"
@@ -50,7 +50,7 @@
       "name": "blandskron-git-quality-gates",
       "event": "Antes de integrar, promover o publicar y al validar una unidad",
       "path": ".agents/skills/blandskron-git-quality-gates/SKILL.md",
-      "sha256": "5d5d68ff4ca72970518f73b4e28ee5e5108f3a612ac1dc8948eb0d6c78e8fca7"
+      "sha256": "0f09db8587b48dff7d7c63aed3b5403099dc5d8d3a9e22afd4af598d94f93ef5"
     },
     {
       "name": "blandskron-git-release",

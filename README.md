@@ -63,7 +63,7 @@ Abre [localhost:8000](http://localhost:8000/) y usa `docker compose down` para d
 
 ### Despliegue
 
-Usa un servidor ASGI con soporte WebSocket, PostgreSQL y Redis. Configura `DJANGO_DEBUG=False`, una clave secreta propia, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` y `REDIS_URL`. Revisa [.env.example](.env.example) y la [guía de seguridad](docs/SECURITY.md). No subas secretos al repositorio.
+Usa un servidor ASGI con soporte WebSocket, PostgreSQL y Redis. Configura `DJANGO_DEBUG=False`, una clave secreta propia, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` y `REDIS_URL`. Revisa [.env.example](.env.example) y los [controles de seguridad](SECURITY.md). No subas secretos al repositorio.
 
 ## Tecnología y pruebas
 
