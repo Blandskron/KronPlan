@@ -100,7 +100,7 @@
         </details>
 
         <section class="poker-table-card" id="poker-table-card">
-            <div class="round-heading" id="active-issue-display" aria-live="polite" aria-atomic="true">
+            <div class="round-heading" id="active-issue-display" tabindex="-1" aria-live="polite" aria-atomic="true">
                 <div class="round-status {% if room.voting_status == 'revealed' %}is-revealed{% endif %}"><span aria-hidden="true"></span><span id="round-label">{% if room.voting_status == 'revealed' %}Votos revelados{% else %}Votación abierta{% endif %}</span></div>
                 {% if room.active_issue %}
                     <h1>{{ room.active_issue.title }}</h1>
@@ -165,15 +165,22 @@
                 </div>
             </div>
 
-            <div class="round-result" id="round-result" hidden>
-                <div class="result-figures">
-                    <span class="result-figure"><strong id="result-average">—</strong><span>Promedio</span></span>
-                    <span class="result-figure"><strong id="result-range">—</strong><span>Rango</span></span>
-                    <span class="result-figure"><strong id="result-count">—</strong><span>Votos</span></span>
+            <section class="round-result" id="round-result" aria-labelledby="result-title" hidden>
+                <header class="result-heading">
+                    <h2 id="result-title">Resultados</h2>
                     <p class="result-verdict" id="result-verdict"></p>
+                </header>
+                <div class="result-summary">
+                    <dl class="result-figures">
+                        <div><dt>Promedio</dt><dd id="result-average"></dd></div>
+                        <div><dt>Rango</dt><dd id="result-range"></dd></div>
+                        <div><dt>Votos</dt><dd id="result-count"></dd></div>
+                    </dl>
+                    <p id="result-note"></p>
                 </div>
-                <ul class="result-bars" id="result-bars"></ul>
-            </div>
+                <ul class="result-bars" id="result-bars" aria-label="Distribución por carta"></ul>
+            </section>
+            <span class="sr-only" id="result-announcement" role="status" aria-atomic="true"></span>
 
             <div class="room-controls">
                 {% if is_owner %}
@@ -181,7 +188,10 @@
                     <button class="room-button room-button-secondary" id="reset-button" type="button"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg> Nueva ronda</button>
                     <div id="finish-issue-panel" class="finish-issue" {% if room.voting_status != 'revealed' or not room.active_issue %}hidden{% endif %}>
                         <label class="sr-only" for="final-result-input">Estimación final</label>
-                        <input type="text" id="final-result-input" placeholder="Estimación final" inputmode="decimal">
+                        <select id="final-result-input" required>
+                            <option value="">Estimación final</option>
+                            {% for card in deck_cards %}<option value="{{ card }}">{% if card == 'Coffee' %}Café{% else %}{{ card }}{% endif %}</option>{% endfor %}
+                        </select>
                         <button class="room-button room-button-primary" type="button" id="finish-issue-button">Guardar</button>
                     </div>
                 {% endif %}
@@ -607,53 +617,66 @@ function renderActiveIssue(issue, finished = null) {
 
 /* The round result is the emotional peak: a figure, a range, a verdict and the
    distribution, so a split table can see *where* it split. */
-function setResults(results, participants) {
+function setResults(results, participants = []) {
     const panel = document.getElementById('round-result');
+    const bars = document.getElementById('result-bars');
+    const verdict = document.getElementById('result-verdict');
+    const announcement = document.getElementById('result-announcement');
+    const average = document.getElementById('result-average');
+    const range = document.getElementById('result-range');
+    const count = document.getElementById('result-count');
+    const note = document.getElementById('result-note');
+    bars.replaceChildren();
+    verdict.className = 'result-verdict';
     if (!results) {
         panel.hidden = true;
-        document.getElementById('result-bars').replaceChildren();
+        for (const field of [verdict, average, range, count, note, announcement]) field.textContent = '';
+        const estimate = document.getElementById('final-result-input');
+        if (estimate) estimate.value = '';
         return;
     }
-    const votes = (participants || []).filter(p => p.has_voted && p.current_vote).map(p => String(p.current_vote));
-    const numbers = votes.map(Number).filter(value => !Number.isNaN(value));
-    document.getElementById('result-average').textContent = results.average === null ? '—' : results.average;
-    document.getElementById('result-range').textContent = numbers.length > 1
-        ? Math.min.apply(null, numbers) + '–' + Math.max.apply(null, numbers)
-        : '—';
-    document.getElementById('result-count').textContent = results.vote_count;
-    const verdict = document.getElementById('result-verdict');
-    verdict.textContent = results.has_consensus ? 'Consenso' : 'Sin consenso';
-    verdict.className = 'result-verdict ' + (results.has_consensus ? 'is-consensus' : 'is-split');
+
+    const votes = participants.filter(p => p.has_voted && p.current_vote != null).map(p => String(p.current_vote));
+    const numbers = votes.map(Number).filter(Number.isFinite);
+    const low = Math.min(...numbers);
+    const high = Math.max(...numbers);
+    const total = results.vote_count;
+    const numeric = results.numeric_vote_count;
+    average.textContent = results.average ?? '—';
+    range.textContent = numbers.length ? (low === high ? low : low + '–' + high) : '—';
+    count.textContent = total;
+    verdict.textContent = !total ? 'Sin votos' : results.has_consensus ? 'Consenso' : 'Sin consenso';
+    if (total) verdict.classList.add(results.has_consensus ? 'is-consensus' : 'is-split');
+    note.textContent = !total ? 'Nadie votó en esta ronda.'
+        : !numeric ? 'Sin cartas numéricas para calcular el promedio.'
+        : numeric === total ? 'Todas las cartas cuentan para el promedio.'
+        : 'El promedio incluye ' + numeric + (numeric === 1 ? ' voto numérico.' : ' votos numéricos.');
 
     const counts = new Map();
     votes.forEach(vote => counts.set(vote, (counts.get(vote) || 0) + 1));
-    const keys = Array.from(counts.keys()).sort((a, b) => {
-        const na = Number(a), nb = Number(b);
-        if (Number.isNaN(na) && Number.isNaN(nb)) return a.localeCompare(b);
-        if (Number.isNaN(na)) return 1;
-        if (Number.isNaN(nb)) return -1;
-        return na - nb;
+    const keys = [...counts.keys()].sort((a, b) => {
+        const rank = value => Number.isFinite(Number(value)) ? Number(value) : Infinity;
+        return rank(a) - rank(b) || a.localeCompare(b, 'es');
     });
-    const peak = Math.max.apply(null, [1].concat(Array.from(counts.values())));
-    const low = numbers.length ? String(Math.min.apply(null, numbers)) : null;
-    const high = numbers.length ? String(Math.max.apply(null, numbers)) : null;
-    const bars = document.getElementById('result-bars');
-    bars.replaceChildren();
-    keys.forEach((key, index) => {
+    for (const key of keys) {
+        const amount = counts.get(key);
+        const percent = Math.round(amount * 100 / total);
         const item = document.createElement('li');
-        const isEdge = !results.has_consensus && numbers.length > 1 && (key === low || key === high);
-        item.className = 'result-bar' + (isEdge ? ' is-edge' : '');
-        item.style.setProperty('--bar-index', String(index));
-        const fill = document.createElement('b');
-        fill.style.height = Math.round((counts.get(key) / peak) * 44 + 6) + 'px';
+        const edge = low !== high && (Number(key) === low || Number(key) === high);
+        item.className = 'result-bar' + (edge ? ' is-edge' : '');
         const value = document.createElement('span');
-        value.textContent = key;
+        value.textContent = key === 'Coffee' ? 'Café' : key;
+        const track = document.createElement('b');
+        track.setAttribute('aria-hidden', 'true');
+        track.style.setProperty('--share', percent + '%');
         const many = document.createElement('small');
-        many.textContent = '×' + counts.get(key);
-        item.append(fill, value, many);
+        many.textContent = amount + (amount === 1 ? ' voto' : ' votos') + ' · ' + percent + ' %';
+        item.append(value, track, many);
         bars.append(item);
-    });
+    }
     panel.hidden = false;
+    announcement.textContent = verdict.textContent + '. ' + total + (total === 1 ? ' voto.' : ' votos.')
+        + (numeric ? ' Promedio ' + average.textContent + '.' : '');
 }
 
 function updateControls(activeIssue) {
@@ -679,6 +702,13 @@ function cardLabel(card) {
    de la mano anterior. */
 function renderDeck(cards) {
     const deck = document.getElementById('deck');
+    const estimate = document.getElementById('final-result-input');
+    if (estimate) {
+        const previous = estimate.value;
+        estimate.replaceChildren(new Option('Estimación final', ''));
+        for (const card of cards) estimate.add(new Option(card === 'Coffee' ? 'Café' : card, card));
+        if (cards.includes(previous)) estimate.value = previous;
+    }
     const focused = deck.contains(document.activeElement) ? document.activeElement.dataset.card : null;
     deck.replaceChildren();
     document.getElementById('deck-size').textContent = cards.length;
@@ -1130,6 +1160,25 @@ function applyRecess(isOpen) {
     if (isOpen) openRecess(); else closeRecess();
 }
 
+// A reset or reconnect invalidates the entire reveal, including scheduled flips.
+const revealTimers = new Set();
+function scheduleReveal(callback, delay) {
+    const id = window.setTimeout(() => {
+        revealTimers.delete(id);
+        callback();
+    }, delay);
+    revealTimers.add(id);
+}
+
+function cancelReveal() {
+    revealTimers.forEach(id => window.clearTimeout(id));
+    revealTimers.clear();
+    const counter = document.getElementById('table-count');
+    counter.textContent = '';
+    counter.classList.remove('is-ticking');
+    document.getElementById('table-stage').classList.remove('is-consensus');
+}
+
 function countdown(done) {
     const counter = document.getElementById('table-count');
     let remaining = 3;
@@ -1139,7 +1188,7 @@ function countdown(done) {
         void counter.offsetWidth;
         counter.classList.add('is-ticking');
         remaining -= 1;
-        window.setTimeout(remaining > 0 ? tick : () => { counter.textContent = ''; done(); }, 430);
+        scheduleReveal(remaining > 0 ? tick : () => { counter.textContent = ''; done(); }, 430);
     };
     tick();
 }
@@ -1147,7 +1196,11 @@ function countdown(done) {
 /* Reveal choreography: a countdown so the last vote still fits, then the cards
    turn one after another around the ring, then the result lands. */
 function playReveal(participants, results) {
+    cancelReveal();
     votingStatus = 'revealed';
+    const reveal = document.getElementById('reveal-button');
+    if (reveal === document.activeElement) document.getElementById('active-issue-display').focus({preventScroll: true});
+    if (reveal) reveal.hidden = true;
     document.querySelectorAll('.poker-card').forEach(card => { card.disabled = true; });
     const seats = seatList();
     const byId = new Map(participants.map(p => [p.id, p]));
@@ -1155,13 +1208,13 @@ function playReveal(participants, results) {
         seats.forEach(seat => {
             const slot = Number(seat.style.getPropertyValue('--seat-index') || 0);
             const participant = byId.get(Number(seat.dataset.participantId));
-            window.setTimeout(() => {
+            scheduleReveal(() => {
                 if (participant) renderParticipant(participant);
                 else seat.classList.add('is-revealed');
                 playTone('flip');
             }, reduceMotion ? 0 : slot * STAGGER);
         });
-        window.setTimeout(() => {
+        scheduleReveal(() => {
             setResults(results, participants);
             updateControls(currentIssue);
             const label = document.getElementById('round-label');
@@ -1174,7 +1227,7 @@ function playReveal(participants, results) {
                 stage.classList.remove('is-consensus');
                 void stage.offsetWidth;
                 stage.classList.add('is-consensus');
-                window.setTimeout(() => stage.classList.remove('is-consensus'), 2000);
+                scheduleReveal(() => stage.classList.remove('is-consensus'), 2000);
             }
         }, reduceMotion ? 0 : seats.length * STAGGER + 420);
     };
@@ -1193,6 +1246,7 @@ function connect() {
     ws.onmessage = event => {
         const data = JSON.parse(event.data);
         if (data.type === 'room.state') {
+            cancelReveal();
             votingStatus = data.payload.room.voting_status;
             currentIssue = data.payload.active_issue;
             allowPlayful = data.payload.room.allow_playful_actions;
@@ -1279,8 +1333,7 @@ function connect() {
             playReveal(data.participants, data.results);
         } else if (data.type === 'room.resetted') {
             votingStatus = 'voting';
-            document.getElementById('table-stage').classList.remove('is-consensus');
-            document.getElementById('table-count').textContent = '';
+            cancelReveal();
             document.querySelectorAll('.table-seat').forEach(seat => renderParticipant({id: Number(seat.dataset.participantId), has_voted: false, is_online: !seat.classList.contains('is-offline'), current_vote: null}));
             confirmedVote = null;
             myCurrentVote = null;
@@ -1358,7 +1411,7 @@ removeDialog.querySelector('[data-cancel]').onclick = () => removeDialog.close()
 
 function finishIssue() {
     const input = document.getElementById('final-result-input');
-    if (input.value) { send('issue.finish', {final_result: input.value}); input.value = ''; }
+    if (input.reportValidity()) send('issue.finish', {final_result: input.value});
 }
 /* One delegated listener for the seats, so it keeps working for seats that arrive
    over the WebSocket. */

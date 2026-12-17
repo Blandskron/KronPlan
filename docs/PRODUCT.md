@@ -32,7 +32,8 @@ Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y co
 
 1. La persona que facilita puede activar una historia o empezar una estimación libre.
 2. Cada participante elige una carta y puede cambiarla antes de la revelación. Solo se ve quién votó.
-3. Pulsa **Revelar votos** para comparar los valores. Discute las diferencias y usa **Nueva ronda** para repetir la votación.
+3. Solo quien facilita puede pulsar **Revelar votos**. El resumen muestra el total, la cantidad y el porcentaje por carta. El promedio y el rango usan solo votos numéricos. Hay consenso cuando se recibió al menos un voto y todas las cartas emitidas coinciden, incluidas las especiales.
+4. Quien facilita puede seleccionar una carta como **Estimación final** y pulsar **Guardar** para cerrar la historia. **Nueva ronda** limpia los votos, el resumen y la selección final sin cerrar la historia activa.
 
 ## 4. Arquitectura de Información e Interfaz (Sala)
 
