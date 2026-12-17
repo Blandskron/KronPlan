@@ -23,9 +23,9 @@ def collected_kds(settings, tmp_path):
     for name in ("kronplan.css", "assets/inter.woff2", "assets/jetbrains-mono.woff2"):
         url = static(f"kds/{name}")
         assert url != f"/static/kds/{name}"
-        path = tmp_path / url.removeprefix("/static/")
+        path = tmp_path / url.removeprefix(settings.STATIC_URL)
         assert path.is_file()
-        paths["https://kds.test" + url] = path
+        paths["https://kds.test/" + url.lstrip("/")] = path
     return paths
 
 
