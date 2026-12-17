@@ -1,6 +1,6 @@
 # KronPlan — Agile Planning & Estimation
 
-![KronPlan — Agile Planning & Estimation](static/brand/social-card.svg)
+![KronPlan by Blandskron · Planning poker en tiempo real](static/brand/kp31/social.png)
 
 [![CI](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Blandskron/KronPlan?sort=semver)](https://github.com/Blandskron/KronPlan/releases/latest)

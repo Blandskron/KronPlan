@@ -101,7 +101,20 @@ Core procede de dist/core.css (themes.json y roles de componente). Marca procede
 - Inter 450/650, cuerpo 1rem, ayuda .875rem, título 2rem e interlínea 1.5. JetBrains Mono para cifras y códigos. Espacios 4/8/12/16/24/32 px, radio 8 px, borde 1 px, sin sombra. Controles de 44 px e iconos de 20 px. Reusar Lucide local compatible con nombre accesible en el botón. Transición 160 ms ease-out y alternativa sin movimiento.
 - Una acción primaria neutra por contexto, secundaria con borde, terciaria como enlace. Etiqueta persistente, ayuda y error asociado al campo. Carga con aria-busy y bloqueo de doble envío, vacío con siguiente acción, éxito anunciado y error con recuperación. Usar disabled nativo y mantener legible el motivo.
 - Mesa neutra con asientos en anillo, nombre, rol y estado textual. Conservar pares fijos cara/tinta, paño/texto y panel de acceso/texto hasta sustituir cada pareja completa. Carta elegida con fondo selected, marca visible y aria-pressed. Antes del reveal solo indicar participación ajena. Tras revelar mostrar valores, distribución etiquetada y consenso según Django. Respetar zonas seguras y desplazamiento horizontal de la baraja.
-- Inventario actual en static/brand con logotipos y monocromos claro/oscuro, isotipo, favicon y tarjeta social. Probar monocromo oscuro sobre claro e inverso sobre oscuro. Mantener originales hasta aprobación visual. Variantes ámbar, metadatos y arte social renovado son propuestas pendientes de aprobación.
+
+## KronPlan by Blandskron
+
+La identidad de Django vive en `static/brand/kp31/`. Usar `logo-light.png` sobre fondo claro y
+`logo-dark.png` sobre oscuro. Ambos conservan la firma horizontal de Blandskron y el isotipo
+de dos cartas de `mark.svg`. El favicon simplifica la carta para tamaños pequeños. La K en
+#0d0d0d sobre el ámbar #D97706 tiene contraste superior a 6:1. Conservar las proporciones
+y el fondo transparente. Los SVG de la carpeta superior siguen disponibles para Pages y reversión.
+
+Para regenerar los PNG desde `scripts/brand.html` con las fuentes locales, los dos originales
+de Blandskron y Chromium de las pruebas, ejecutar `python scripts/render_brand.py`. Revisar
+los cambios visuales antes de sustituir archivos. Open Graph y Twitter usan la misma imagen
+pública de 1200 × 630 y una URL absoluta basada en el host validado por Django y la ruta
+estática local. No incluir nombres, identificadores de sala, enlaces de invitación ni votos.
 
 ## Controles compartidos de Django
 
