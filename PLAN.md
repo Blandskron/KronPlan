@@ -21,7 +21,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 30 | feature/kp-30-controles | 21 | Botones, campos, avisos y diálogos en partials y CSS | Probar jerarquía, carga, vacío, error, éxito y foco de retorno | Colisión, retirar componente |
 | 31 | feature/kp-31-marca | 21 | Revisar static/brand, favicon, meta y tarjeta social en base | Validar contraste de logos, isotipo y previsualización con aprobación humana | Identidad errónea, restaurar SVG |
 
 ## Fase 4 · Pantallas

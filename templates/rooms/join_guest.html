@@ -7,11 +7,7 @@
     <div class="join-table-preview" aria-hidden="true"><span class="preview-seat seat-a"></span><span class="preview-seat seat-b"></span><span class="preview-seat seat-c"></span><span class="preview-seat seat-d"></span><div class="preview-table"><span>Kron<br>Plan</span></div></div>
     <div class="form-card-content join-content"><span class="eyebrow">Te invitaron a jugar</span><h1>{{ room.name }}</h1><p class="form-intro">Elige el nombre que verá el equipo y con qué te sientas a la mesa. No necesitas crear una cuenta.</p>
         <form method="post" class="stack-form" id="join-form">{% csrf_token %}
-            {{ form.display_name.errors }}
-            <p>
-                <label for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
-                {{ form.display_name }}
-            </p>
+            {% include "partials/_field.html" with field=form.display_name only %}
 
             <fieldset class="pick-grid pick-pet">
                 <legend>{{ form.pet.label }}</legend>
@@ -48,7 +44,7 @@
                 <span id="pick-caption">Si no eliges, te asignamos una mascota y un color al entrar.</span>
             </div>
 
-            <button type="submit" class="button button-primary button-block">Tomar asiento</button>
+            {% include "partials/_button.html" with label="Tomar asiento" variant="primary" block_width=True only %}
         </form>
         <p class="privacy-note"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-shield-check"></use></svg> Tu voto seguirá oculto hasta que el facilitador lo revele.</p>
     </div>

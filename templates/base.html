@@ -147,10 +147,22 @@
     </nav>
     {% endwith %}
     <script nonce="{{ csp_nonce }}">
-        document.querySelectorAll('form').forEach(form => {
-            form.addEventListener('submit', () => {
-                const button = form.querySelector('button[type="submit"]');
-                if (button) { button.classList.add('is-loading'); button.setAttribute('aria-disabled', 'true'); }
+        document.querySelectorAll('.stack-form, form.decision-actions').forEach(form => {
+            const button = form.querySelector('button[type="submit"]');
+            if (!button) return;
+            const label = button.textContent;
+            form.addEventListener('submit', event => {
+                if (event.defaultPrevented) return;
+                if (button.disabled) return event.preventDefault();
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                button.textContent = 'Enviando…';
+            });
+            window.addEventListener('pageshow', event => {
+                if (!event.persisted || !button.hasAttribute('aria-busy')) return;
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                button.textContent = label;
             });
         });
     </script>

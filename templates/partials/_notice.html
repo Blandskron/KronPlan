@@ -1,0 +1,12 @@
+{% if error %}
+    <div role="alert">{{ message }}</div>
+{% elif empty %}
+    <div class="empty-state">
+        <span class="empty-card" aria-hidden="true">?</span>
+        <h3>{{ title }}</h3>
+        <p>{{ message }}</p>
+        <a href="{{ url }}" class="button button-primary">{{ action }}</a>
+    </div>
+{% else %}
+    <div id="toast" role="status" aria-live="polite"></div>
+{% endif %}

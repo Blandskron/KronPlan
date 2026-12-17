@@ -49,12 +49,8 @@
             {% endfor %}
         </ul>
     {% else %}
-        <div class="empty-state">
-            <span class="empty-card" aria-hidden="true">?</span>
-            <h3>Tu primera mesa está a una carta</h3>
-            <p>Crea una sala, comparte el enlace y empieza a estimar sin configurar nada más.</p>
-            <a href="{% url 'create_room' %}" class="button button-primary">Crear mi primera sala</a>
-        </div>
+        {% url 'create_room' as create_url %}
+        {% include "partials/_notice.html" with empty=True title="Tu primera mesa está a una carta" message="Crea una sala, comparte el enlace y empieza a estimar sin configurar nada más." url=create_url action="Crear mi primera sala" only %}
     {% endif %}
 </section>
 {% endblock %}

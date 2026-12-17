@@ -14,8 +14,8 @@
         <p class="form-intro">Ponle un nombre reconocible. Podrás compartir el enlace con todo el equipo al entrar.</p>
         <form method="post" class="stack-form">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="button button-primary button-block">Crear sala y entrar</button>
+            {% include "partials/_fields.html" with form=form only %}
+            {% include "partials/_button.html" with label="Crear sala y entrar" variant="primary" block_width=True only %}
         </form>
     </div>
 </section>

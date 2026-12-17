@@ -17,9 +17,9 @@
         <p>Continúa donde quedó tu equipo.</p>
         <form method="post" class="stack-form">
             {% csrf_token %}
-            {{ form.as_p }}
+            {% include "partials/_fields.html" with form=form only %}
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            <button type="submit" class="button button-primary button-block">Ingresar</button>
+            {% include "partials/_button.html" with label="Ingresar" variant="primary" block_width=True only %}
         </form>
         <p class="form-switch">¿Aún no tienes cuenta? <a href="{% url 'register' %}">Créala gratis</a></p>
     </div>
