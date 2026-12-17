@@ -16,7 +16,6 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 44 | feature/kp-44-crear | 43 | rooms/create_room | Crear sala y copiar enlace válido | Duplicado, recuperar formulario |
 | 45 | feature/kp-45-ingreso | 44 | rooms/join_guest | Nombre inválido y reingreso conservan identidad válida | Sesión perdida, restaurar ingreso |
 | 46 | feature/kp-46-mesa | 45 | rooms/room_detail y CSS de paño | Historia, conexión y anillo sin solapes | Geometría, recuperar escenario |
 | 47 | feature/kp-47-asientos | 46 | room_detail y _table_sprite | Rol, nombres largos y presencia al reconectar | Confusión, recuperar asientos |

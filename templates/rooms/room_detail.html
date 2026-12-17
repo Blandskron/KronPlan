@@ -59,7 +59,7 @@
                 </div>
             </details>
             <span id="ws-status" class="connection-state" title="Conectando"><span aria-hidden="true"></span><span class="connection-label">Conectando</span></span>
-            <button class="room-button room-button-secondary" type="button" id="share-room"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-share"></use></svg> Compartir</button>
+            <button class="room-button room-button-secondary" type="button" id="share-room" data-url="{% url 'room_detail' room.public_id %}"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-share"></use></svg> Compartir</button>
         </div>
     </header>
 
@@ -202,6 +202,14 @@
     </div>
 </section>
 {% include "partials/_notice.html" only %}
+<dialog id="manual-invite" class="confirm-dialog" aria-labelledby="invite-title">
+    <h2 id="invite-title">Enlace de invitación</h2>
+    <p id="invite-help">El navegador no pudo copiar el enlace. Selecciónalo y copia el texto para compartirlo con tu equipo.</p>
+    <form method="dialog" class="stack-form">
+        <input type="text" readonly aria-labelledby="invite-title" aria-describedby="invite-help">
+        <button class="button button-primary">Cerrar</button>
+    </form>
+</dialog>
 {% include "partials/_dialog.html" with id="remove-player" title="Expulsar participante" description="Saldrá de la mesa y este enlace dejará de funcionar para esa persona." action="Expulsar" only %}
 
 <script nonce="{{ csp_nonce }}">
@@ -1354,8 +1362,19 @@ if (playfulSwitch) {
     playfulSwitch.title = 'Activar o desactivar el juego para toda la sala';
 }
 
-document.getElementById('share-room').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(window.location.href); showToast('Enlace copiado'); } catch { showToast('Copia el enlace desde la barra del navegador.', true); }
+const manualInvite = document.getElementById('manual-invite');
+const inviteInput = manualInvite.querySelector('input');
+inviteInput.addEventListener('click', () => inviteInput.select());
+document.getElementById('share-room').addEventListener('click', async event => {
+    const link = new URL(event.currentTarget.dataset.url, window.location.origin).href;
+    try {
+        await navigator.clipboard.writeText(link);
+        showToast('Enlace copiado');
+    } catch {
+        inviteInput.value = link;
+        manualInvite.showModal();
+        inviteInput.select();
+    }
 });
 /* En el teléfono la baraja va anclada al borde inferior. Su altura cambia con la
    bandeja de objetos y con el tamaño de la pantalla, así que se mide y se le

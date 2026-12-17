@@ -16,23 +16,23 @@ def test_dialog_and_notifications(live_server, page, room_table):
     trigger.evaluate("el => el.dataset.name = '<b>' + 'a'.repeat(120)")
     trigger.focus()
     trigger.press("Enter")
-    page.wait_for_selector("dialog[open] [data-cancel]:focus")
-    assert page.locator("dialog h2").inner_text().startswith("¿Expulsar a <b>")
-    assert page.evaluate("document.querySelector('dialog').scrollWidth <= innerWidth")
+    page.wait_for_selector("#remove-player[open] [data-cancel]:focus")
+    assert page.locator("#remove-player h2").inner_text().startswith("¿Expulsar a <b>")
+    assert page.evaluate("document.querySelector('#remove-player').scrollWidth <= innerWidth")
     page.keyboard.press("Escape")
     page.wait_for_selector("[data-remove]:focus")
     trigger.press("Enter")
-    page.locator("dialog [data-cancel]").click()
+    page.locator("#remove-player [data-cancel]").click()
     page.wait_for_selector("[data-remove]:focus")
     assert page.evaluate("commands") == []
     trigger.press("Enter")
     page.evaluate("""() => {
         window.closedDialog = new Promise(resolve => {
-            const dialog = document.querySelector("dialog");
+            const dialog = document.querySelector("#remove-player");
             dialog.addEventListener("close", () => resolve(true), {once: true});
         });
     }""")
-    page.locator("dialog .button-danger").click()
+    page.locator("#remove-player .button-danger").click()
     page.evaluate("window.closedDialog")
     assert page.evaluate("commands") == [["participant.remove", {"participant_id": guest.pk}]]
     page.evaluate("showToast('Enlace copiado')")

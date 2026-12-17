@@ -22,7 +22,7 @@ KronPlan permite estimar historias en equipo. El facilitador comparte un enlace,
 1. En la portada, pulsa **Crear cuenta gratis** o **Ingresar**. Con sesión iniciada, la portada abre **Mis salas**.
 2. Para registrarte, elige un nombre de usuario, escribe la contraseña dos veces y pulsa **Crear cuenta**. La sesión se inicia automáticamente. El acceso admite gestores de contraseñas y pegado.
 3. En **Mis salas**, pulsa **Nueva sala**, escribe el nombre y elige **Crear sala y entrar**.
-4. Pulsa **Compartir** y envía el enlace al equipo por un canal privado.
+4. Pulsa **Compartir** y envía el enlace al equipo por un canal privado. Si el navegador bloquea el portapapeles, copia el enlace seleccionado en el diálogo.
 
 ### Entrar por invitación
 

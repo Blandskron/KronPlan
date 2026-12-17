@@ -10,29 +10,32 @@ from .models import Issue, PokerRoom
 class PokerRoomForm(forms.ModelForm):
     class Meta:
         model = PokerRoom
-        fields = ['name']
+        fields = ["name"]
         widgets = {
-            'name': forms.TextInput(
-                attrs={'placeholder': 'Ej. Planning Sprint 42', 'autocomplete': 'off'}
+            "name": forms.TextInput(
+                attrs={"placeholder": "Ej. Sprint 24 · Equipo Norte", "autocomplete": "off"}
             ),
         }
-        labels = {'name': 'Nombre de la sala'}
+        labels = {"name": "Nombre de la sala"}
+        help_texts = {"name": "Usa un nombre que tu equipo reconozca. Máximo 100 caracteres."}
+        error_messages = {"name": {"required": "Escribe un nombre para la sala."}}
+
 
 class GuestJoinForm(forms.Form):
     display_name = forms.CharField(
         max_length=50,
-        label='Tu nombre',
-        error_messages={'required': 'Escribe tu nombre para entrar.'},
+        label="Tu nombre",
+        error_messages={"required": "Escribe tu nombre para entrar."},
         widget=forms.TextInput(
-            attrs={'placeholder': 'Ej. Andrea', 'autocomplete': 'name', 'autofocus': True}
-        )
+            attrs={"placeholder": "Ej. Andrea", "autocomplete": "name", "autofocus": True}
+        ),
     )
     pet = forms.ChoiceField(
         choices=PETS,
-        label='Tu mascota',
+        label="Tu mascota",
         required=False,
         widget=forms.RadioSelect,
-        error_messages={'invalid_choice': 'Elige una de las mascotas disponibles.'},
+        error_messages={"invalid_choice": "Elige una de las mascotas disponibles."},
     )
     color_index = forms.TypedChoiceField(
         choices=COLOR_CHOICES,
@@ -40,18 +43,19 @@ class GuestJoinForm(forms.Form):
         # Without this an unanswered picker cleans to '', which a
         # PositiveSmallIntegerField cannot store.
         empty_value=None,
-        label='Tu color',
+        label="Tu color",
         required=False,
         widget=forms.RadioSelect,
-        error_messages={'invalid_choice': 'Elige uno de los colores disponibles.'},
+        error_messages={"invalid_choice": "Elige uno de los colores disponibles."},
     )
+
 
 class IssueForm(forms.ModelForm):
     class Meta:
         model = Issue
-        fields = ['title', 'description']
+        fields = ["title", "description"]
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'Título de la historia'}),
-            'description': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Contexto opcional'}),
+            "title": forms.TextInput(attrs={"placeholder": "Título de la historia"}),
+            "description": forms.Textarea(attrs={"rows": 2, "placeholder": "Contexto opcional"}),
         }
-        labels = {'title': 'Historia', 'description': 'Descripción'}
+        labels = {"title": "Historia", "description": "Descripción"}
