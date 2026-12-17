@@ -91,3 +91,10 @@ desconectado encuentra la sala cerrada al reconectar. Una sala llena indica su
 tope y permite volver a intentarlo. La expulsión explica que la sala sigue
 abierta y no ofrece reintentar. Cada puerta lleva a Mis salas o al inicio según
 haya sesión. [Capturas](screenshots/limits/).
+
+### Páginas de error
+
+Un enlace mal copiado lleva a la 404, que conserva la navegación y ofrece Mis salas
+o el inicio según haya sesión. La 500 es autónoma: no depende de la base de datos,
+de los estáticos ni de JavaScript, sigue el tema del sistema y no promete nada
+sobre el estado de la sala. [Capturas](screenshots/errors/).
