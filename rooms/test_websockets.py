@@ -212,15 +212,17 @@ async def test_facilitator_can_remind_a_connected_participant_who_has_not_voted(
     await owner_socket.receive_json_from()  # guest joined
     await guest_socket.receive_json_from()  # guest joined
 
-    await owner_socket.send_json_to(
-        {"type": "participant.remind", "participant_id": guest.id}
-    )
+    await owner_socket.send_json_to({"type": "participant.remind", "participant_id": guest.id})
     owner_event = await owner_socket.receive_json_from()
     guest_event = await guest_socket.receive_json_from()
-    assert owner_event == guest_event == {
-        "type": "participant.reminded",
-        "participant_id": guest.id,
-    }
+    assert (
+        owner_event
+        == guest_event
+        == {
+            "type": "participant.reminded",
+            "participant_id": guest.id,
+        }
+    )
 
     await owner_socket.disconnect()
     await guest_socket.disconnect()
@@ -256,14 +258,15 @@ async def test_throw_broadcast_carries_no_vote_information():
     )
     event = await wait_for(communicator, "player.hit")
 
-    # Exact equality: the payload is the whole contract, and "13" is not in it.
+    # Compare the full payload. An integer participant ID can equal the
+    # numeric part of a card, but a vote is a string, never an ID.
     assert event == {
         "type": "player.hit",
         "thrower_id": thrower.id,
         "target_id": target.id,
         "item": "tomate",
     }
-    assert "13" not in str(event)
+    assert target.current_vote not in event.values()
 
     await communicator.disconnect()
 
@@ -527,9 +530,7 @@ async def test_the_deck_switch_reaches_the_whole_table_with_the_votes_it_took_ba
     shrunk = await wait_for(facilitator, "room.deck_changed")
     assert shrunk["expanded"] is False
     assert shrunk["deck"] == ["0", "1", "2", "3", "5", "8", "13", "?"]
-    assert shrunk["cleared_participant_ids"] == [guest.id], (
-        "nadie avisó a quien se quedó sin carta"
-    )
+    assert shrunk["cleared_participant_ids"] == [guest.id], "nadie avisó a quien se quedó sin carta"
 
     await facilitator.disconnect()
 
@@ -558,6 +559,7 @@ async def test_a_guest_cannot_change_the_deck():
 # --------------------------------------------------------------------------- #
 # Endurecimiento: de quién es la autoridad y a qué ritmo se puede escribir.
 # --------------------------------------------------------------------------- #
+
 
 @pytest.mark.asyncio
 @pytest.mark.django_db(transaction=True)

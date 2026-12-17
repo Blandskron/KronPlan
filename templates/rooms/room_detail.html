@@ -189,10 +189,16 @@
         </section>
 
         <section class="room-deck-wrap" aria-label="Tu baraja" id="room-deck-wrap">
-            <div class="deck-heading"><div><span class="deck-eyebrow">Tu baraja</span><strong>Elige una carta</strong></div><span id="deck-help">Tu elección permanece privada hasta el reveal.</span></div>
-            <div class="deck" id="deck">
+            <div class="deck-heading">
+                <div>
+                    <span class="deck-eyebrow">Tu baraja · <span id="deck-size">{{ deck_cards|length }}</span> cartas</span>
+                    <strong id="deck-status" role="status" aria-atomic="true">Elige una carta</strong>
+                </div>
+                <span id="deck-help">Solo tú ves tu elección hasta que se revelen los votos.</span>
+            </div>
+            <div class="deck" id="deck" role="group" aria-label="Cartas de estimación" aria-describedby="deck-help">
                 {% for card in deck_cards %}
-                    <button class="poker-card {% if card == 'Coffee' %}is-wide-value{% endif %}" type="button" style="--card-index: {{ forloop.counter0 }}; --card-total: {{ deck_cards|length }};" aria-label="Votar {{ card }}" aria-pressed="false" data-card="{{ card }}" {% if room.voting_status == 'revealed' %}disabled{% endif %}><span>{{ card }}</span></button>
+                    <button class="poker-card {% if card == 'Coffee' %}is-wide-value{% endif %}" type="button" style="--card-index: {{ forloop.counter0 }}; --card-total: {{ deck_cards|length }};" aria-label="Votar {% if card == 'Coffee' %}pausa para café{% elif card == '?' %}sin información suficiente{% else %}{{ card }}{% endif %}" aria-pressed="false" data-card="{{ card }}" {% if room.voting_status == 'revealed' %}disabled{% endif %}><span>{% if card == 'Coffee' %}☕{% else %}{{ card }}{% endif %}</span></button>
                 {% endfor %}
             </div>
             <div class="throw-tray" id="throw-tray" role="group" aria-label="Objeto para lanzar" {% if not room.allow_playful_actions %}hidden{% endif %}>
@@ -658,9 +664,13 @@ function updateControls(activeIssue) {
     document.querySelectorAll('.poker-card').forEach(card => {
         card.disabled = votingStatus === 'revealed';
     });
-    document.getElementById('deck-help').textContent = votingStatus === 'revealed'
-        ? 'Los votos están sobre la mesa. Inicia una nueva ronda para continuar.'
-        : 'Tu elección permanece privada hasta el reveal.';
+    syncSelectedCard();
+}
+
+function cardLabel(card) {
+    if (card === 'Coffee') return 'pausa para café';
+    if (card === '?') return 'sin información suficiente';
+    return card;
 }
 
 /* La mano se vuelve a repartir cuando cambia la baraja. Se reconstruye entera en
@@ -669,32 +679,59 @@ function updateControls(activeIssue) {
    de la mano anterior. */
 function renderDeck(cards) {
     const deck = document.getElementById('deck');
+    const focused = deck.contains(document.activeElement) ? document.activeElement.dataset.card : null;
     deck.replaceChildren();
+    document.getElementById('deck-size').textContent = cards.length;
     cards.forEach((card, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'poker-card' + (card === 'Coffee' ? ' is-wide-value' : '');
         button.style.setProperty('--card-index', index);
         button.style.setProperty('--card-total', cards.length);
-        button.setAttribute('aria-label', 'Votar ' + card);
+        button.setAttribute('aria-label', 'Votar ' + cardLabel(card));
         button.setAttribute('aria-pressed', 'false');
         button.disabled = votingStatus === 'revealed';
         button.dataset.card = card;
         const value = document.createElement('span');
-        value.textContent = card;
+        value.textContent = card === 'Coffee' ? '☕' : card;
         button.append(value);
         deck.append(button);
     });
     syncSelectedCard();
+    if (focused) {
+        const index = cards.indexOf(focused);
+        const target = index >= 0 ? deck.children[index] : deck.querySelector('.selected') || deck.lastElementChild;
+        target?.focus({preventScroll: true});
+        if (target) showCard(target);
+    }
     syncDeckDock();
 }
 
+// Only scroll the hand, never move the whole table when restoring a vote.
+function showCard(card) {
+    const deck = card.parentElement;
+    const box = deck.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
+    if (rect.left < box.left + 6) deck.scrollLeft += rect.left - box.left - 6;
+    else if (rect.right > box.right - 6) deck.scrollLeft += rect.right - box.right + 6;
+}
+
 function syncSelectedCard() {
-    document.querySelectorAll('.poker-card').forEach(card => {
-        const selected = card.querySelector('span').textContent === myCurrentVote;
+    document.querySelectorAll('#deck .poker-card').forEach(card => {
+        const selected = card.dataset.card === myCurrentVote;
         card.classList.toggle('selected', selected);
         card.setAttribute('aria-pressed', String(selected));
+        if (selected) showCard(card);
     });
+    const revealed = votingStatus === 'revealed';
+    const status = revealed ? 'Votación cerrada' : myCurrentVote === null ? 'Elige una carta'
+        : 'Tu elección · ' + (myCurrentVote === 'Coffee' ? 'Café' : myCurrentVote);
+    const label = document.getElementById('deck-status');
+    if (label.textContent !== status) label.textContent = status;
+    document.getElementById('deck-help').textContent = revealed
+        ? 'Espera a que comience otra ronda.'
+        : myCurrentVote === null ? 'Solo tú ves tu elección hasta que se revelen los votos.'
+        : 'Elige otra carta para cambiar o pulsa la misma para retirar tu voto.';
 }
 
 /* Placing a vote should feel like putting a card down, so the card travels from
@@ -707,7 +744,8 @@ function travelCard(button, value) {
     const to = seat.querySelector('.participant-card').getBoundingClientRect();
     const ghost = document.createElement('div');
     ghost.className = 'card-ghost';
-    ghost.textContent = value;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = value === 'Coffee' ? '☕' : value;
     ghost.style.left = from.left + 'px';
     ghost.style.top = from.top + 'px';
     ghost.style.width = from.width + 'px';
@@ -1167,9 +1205,9 @@ function connect() {
             seatList().filter(seat => !roster.has(Number(seat.dataset.participantId))).forEach(discardSeat);
             data.payload.participants.forEach(renderParticipant);
             layoutSeats();
-            myCurrentVote = data.payload.your_vote;
+            myCurrentVote = data.payload.your_vote ?? null;
             confirmedVote = myCurrentVote;
-            syncSelectedCard();
+            if (data.payload.room.deck) renderDeck(data.payload.room.deck);
             renderActiveIssue(data.payload.active_issue);
             setResults(data.payload.results, data.payload.participants);
             updateControls(data.payload.active_issue);
@@ -1208,7 +1246,10 @@ function connect() {
         } else if (data.type === 'room.deck_changed') {
             deckExpanded = data.expanded;
             if (deckSwitch) deckSwitch.setAttribute('aria-pressed', String(deckExpanded));
-            if (data.cleared_participant_ids.includes(myParticipantId)) {
+            if (!data.deck.includes(confirmedVote)) confirmedVote = null;
+            if (data.cleared_participant_ids.includes(myParticipantId) ||
+                (myCurrentVote !== null && !data.deck.includes(myCurrentVote))) {
+                confirmedVote = null;
                 myCurrentVote = null;
                 showToast('Tu carta ya no está en la baraja: vuelve a votar.', true);
             }
@@ -1241,7 +1282,7 @@ function connect() {
             document.getElementById('table-stage').classList.remove('is-consensus');
             document.getElementById('table-count').textContent = '';
             document.querySelectorAll('.table-seat').forEach(seat => renderParticipant({id: Number(seat.dataset.participantId), has_voted: false, is_online: !seat.classList.contains('is-offline'), current_vote: null}));
-            document.querySelectorAll('.poker-card').forEach(card => { card.classList.remove('selected'); card.setAttribute('aria-pressed', 'false'); });
+            confirmedVote = null;
             myCurrentVote = null;
             setResults(null);
             const label = document.getElementById('round-label');
@@ -1280,7 +1321,13 @@ function connect() {
     };
 }
 
-function send(type, payload = {}) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type, ...payload})); }
+function send(type, payload = {}) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({type, ...payload}));
+    } else if (type === 'vote.cast') {
+        showToast('No se envió el voto. Vuelve a votar cuando se restablezca la conexión.', true);
+    }
+}
 function castVote(value, button) {
     if (button.disabled) return;
     const next = myCurrentVote === value ? null : value;
@@ -1344,16 +1391,19 @@ document.getElementById('deck').addEventListener('click', event => {
     if (card && !card.disabled) castVote(card.dataset.card, card);
 });
 document.getElementById('deck').addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     const cards = Array.from(document.querySelectorAll('#deck .poker-card:not(:disabled)'));
     const here = cards.indexOf(document.activeElement);
     if (here < 0 || cards.length < 2) return;
     event.preventDefault();
     const next = (here + (event.key === 'ArrowRight' ? 1 : -1) + cards.length) % cards.length;
-    cards[next].focus();
+    const target = event.key === 'Home' ? cards[0] : event.key === 'End' ? cards.at(-1) : cards[next];
+    target.focus({preventScroll: true});
+    showCard(target);
 });
 document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
     const target = event.target;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
     if (votingStatus === 'revealed' || recessOpen) return;
