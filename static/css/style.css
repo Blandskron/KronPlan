@@ -582,16 +582,33 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
    (1,08:1). Mezclado con la propia cara se mantiene apagado y legible. */
 .participant-front.no-vote { color: color-mix(in srgb, var(--card-ink) 62%, var(--card-face)); }
 .is-me .participant-face { border-color: #f3bd78; box-shadow: 0 0 0 3px rgba(243,189,120,0.28), 0 7px 15px rgba(13,32,27,0.22); }
-.seat-name { max-width: calc(var(--seat-w) - 2px); padding: 0.08rem 0.28rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 5px; color: var(--text-soft); background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 1px 3px rgba(13,32,27,0.1); font-size: 0.7rem; font-weight: 820; }
-.seat-name span { margin-left: 0.25rem; padding: 0.08rem 0.28rem; border-radius: 4px; color: var(--accent); background: var(--accent-soft); font-size: 0.53rem; }
-/* Quién lleva la sala, dicho en la mesa y no sólo en la barra del propio facilitador.
-   Ámbar, no rosa: es información sobre una persona, no una acción que se pulsa, y
-   tiene que distinguirse de la pastilla «Tú» que lleva al lado. */
-.seat-crown { color: var(--warning) !important; background: var(--warning-soft) !important; }
-.seat-state { padding: 0.05rem 0.24rem; border-radius: 4px; color: var(--muted); background: color-mix(in srgb, var(--surface) 90%, transparent); font-size: 0.6rem; font-weight: 650; }
+.seat-name {
+  display: inline-flex; align-items: center; gap: .2rem; justify-content: center;
+  max-width: calc(var(--seat-w) - 2px); min-width: 0; height: 24px; padding: 0 .35rem;
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
+  color: var(--text); background: var(--surface-raised); font: 700 .75rem var(--font-display);
+  cursor: pointer;
+}
+.seat-name bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-name:hover { border-color: var(--accent); }
+.seat-crown { display: inline-flex; flex: none; color: var(--accent); }
+.seat-crown svg { width: 14px; height: 14px; }
+.seat-self { color: var(--accent); font-size: .65rem; }
+#seat-full-name { overflow-wrap: anywhere; }
+.seat-state {
+  display: flex; align-items: center; gap: .3rem; padding: .1rem .35rem;
+  border-radius: var(--radius-pill); color: var(--muted); background: var(--surface);
+  font-size: .6875rem; font-weight: 650;
+}
+.seat-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .has-voted .seat-state { color: var(--success); }
 .is-thinking .seat-state { color: var(--warning); }
-.is-offline { opacity: 0.58; }
+.is-offline .seat-state { color: var(--muted); }
+.is-offline .seat-state::before { background: transparent; border: 1px solid currentColor; }
+.table-seat .seat-avatar { box-shadow: inset 0 -3px 0 rgb(0 0 0 / 15%), 0 0 0 2px var(--surface); }
+.table-seat.is-me .seat-avatar { outline: 2px solid var(--brand); outline-offset: 2px; }
+.table-seat .seat-avatar svg { width: 74%; }
+.table-seat .seat-avatar:disabled { cursor: default; }
 /* Taken out of flow: in flow it changed the seat's height, which made the seat
    jump every time someone voted and left the ring sized for the tallest seat. */
 .seat-reminder { position: absolute; top: 100%; left: 50%; min-height: 28px; color: var(--warning); background: color-mix(in srgb, var(--surface) 92%, transparent); border-radius: 7px; transform: translateX(-50%); }

@@ -145,7 +145,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="seat-name">{{ p.display_name }}{% if p.user_id == room.owner_id %}<span class="seat-crown" title="Lleva esta sala">Facilita</span>{% endif %}{% if p.id == participant.id %}<span>Tú</span>{% endif %}</div>
+                            <button type="button" class="seat-name" aria-haspopup="dialog" title="{{ p.display_name }}">
+                                {% if p.user_id == room.owner_id %}<span class="seat-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seat-host"></use></svg><span class="sr-only">Facilita</span></span>{% endif %}
+                                <bdi>{{ p.display_name }}</bdi>
+                                {% if p.id == participant.id %}<span class="seat-self">Tú</span>{% endif %}
+                            </button>
                             <div class="seat-state" id="state-status-{{ p.id }}">{% if p.current_vote %}{% if p.id == participant.id %}Tu voto{% else %}Votó{% endif %}{% else %}Pensando{% endif %}</div>
                             {% if is_owner and p.id != participant.id %}
                                 <button class="seat-reminder" type="button" hidden data-remind="{{ p.id }}">Recordar</button>
@@ -202,6 +206,11 @@
     </div>
 </section>
 {% include "partials/_notice.html" only %}
+<dialog id="seat-details" class="confirm-dialog" aria-labelledby="seat-full-name">
+    <h2 id="seat-full-name" dir="auto"></h2>
+    <p></p>
+    <form method="dialog"><button class="button button-primary">Cerrar</button></form>
+</dialog>
 <dialog id="manual-invite" class="confirm-dialog" aria-labelledby="invite-title">
     <h2 id="invite-title">Enlace de invitación</h2>
     <p id="invite-help">El navegador no pudo copiar el enlace. Selecciónalo y copia el texto para compartirlo con tu equipo.</p>
@@ -476,18 +485,28 @@ function createParticipantCard(participant) {
     inner.append(back, front);
     card.append(inner);
     figure.append(card);
-    const name = document.createElement('div');
+    const name = document.createElement('button');
+    name.type = 'button';
     name.className = 'seat-name';
-    name.textContent = participant.display_name;
+    name.setAttribute('aria-haspopup', 'dialog');
+    name.title = participant.display_name;
     if (participant.is_facilitator) {
         const crown = document.createElement('span');
         crown.className = 'seat-crown';
-        crown.title = 'Lleva esta sala';
-        crown.textContent = 'Facilita';
+        const icon = svgSymbol('0 0 24 24', '#seat-host');
+        icon.setAttribute('aria-hidden', 'true');
+        const role = document.createElement('span');
+        role.className = 'sr-only';
+        role.textContent = 'Facilita';
+        crown.append(icon, role);
         name.append(crown);
     }
+    const label = document.createElement('bdi');
+    label.textContent = participant.display_name;
+    name.append(label);
     if (isMe) {
         const me = document.createElement('span');
+        me.className = 'seat-self';
         me.textContent = 'Tú';
         name.append(me);
         seat.classList.add('is-me');
@@ -497,8 +516,6 @@ function createParticipantCard(participant) {
     state.id = 'state-status-' + participant.id;
     state.textContent = 'Pensando';
     seat.append(figure, name, state);
-    applyIdentity(seat, participant);
-    syncThrowTargets();
     if (isFacilitator && participant.id !== myParticipantId) {
         const reminder = document.createElement('button');
         reminder.className = 'seat-reminder';
@@ -519,6 +536,13 @@ function createParticipantCard(participant) {
         seat.append(expel);
     }
     return seat;
+}
+
+function discardSeat(seat) {
+    const id = Number(seat.dataset.participantId);
+    walkers.get(id)?.node.remove();
+    walkers.delete(id);
+    seat.remove();
 }
 
 function renderParticipant(participant) {
@@ -772,9 +796,9 @@ function setSound(on) {
 function syncThrowTargets() {
     const enabled = allowPlayful;
     document.querySelectorAll('.seat-avatar[data-throw-target]').forEach(button => {
-        button.disabled = !enabled;
         const seat = button.closest('.table-seat');
-        const name = seat ? seat.querySelector('.seat-name').textContent.replace('Tú', '').trim() : '';
+        button.disabled = !enabled || seat.classList.contains('is-offline');
+        const name = seat ? seat.querySelector('.seat-name bdi').textContent : '';
         button.setAttribute('aria-label', 'Lanzar ' + (ITEM_LABELS[selectedItem] || 'algo').toLowerCase() + ' a ' + name);
     });
     const tray = document.getElementById('throw-tray');
@@ -927,12 +951,18 @@ function buildRecess() {
         node.className = 'recess-walker' + (isMe ? ' is-me' : '');
         node.style.setProperty('--seat-hue', seat.style.getPropertyValue('--seat-hue'));
         const faceHref = seat.querySelector('.seat-avatar use').getAttribute('href');
-        node.innerHTML =
-            '<span class="walker-body" aria-hidden="true">' +
-                '<svg viewBox="0 0 30 22"><use href="' + faceHref + '"></use></svg>' +
-                '<svg class="walker-mug" viewBox="0 0 24 24"><use href="#walker-mug"></use></svg>' +
-                '<span class="walker-wave">¡Hola!</span>' +
-            '</span><b>' + seat.querySelector('.seat-name').textContent.replace('Tú', '').trim() + '</b>';
+        const body = document.createElement('span');
+        body.className = 'walker-body';
+        body.setAttribute('aria-hidden', 'true');
+        const mug = svgSymbol('0 0 24 24', '#walker-mug');
+        mug.classList.add('walker-mug');
+        const wave = document.createElement('span');
+        wave.className = 'walker-wave';
+        wave.textContent = '¡Hola!';
+        body.append(svgSymbol('0 0 30 22', faceHref), mug, wave);
+        const label = document.createElement('b');
+        label.textContent = seat.querySelector('.seat-name bdi').textContent;
+        node.append(body, label);
         layer.append(node);
         walkers.set(id, {node: node, home: home, x: home.x, y: home.y, tx: home.x, ty: home.y, isMe: isMe});
     });
@@ -1132,6 +1162,9 @@ function connect() {
             if (deckSwitch) deckSwitch.setAttribute('aria-pressed', String(deckExpanded));
             const recessWas = recessOpen;
             recessOpen = data.payload.room.recess_open;
+            // A reconnect may have missed removals. Absence alone keeps the seat.
+            const roster = new Set(data.payload.participants.map(person => person.id));
+            seatList().filter(seat => !roster.has(Number(seat.dataset.participantId))).forEach(discardSeat);
             data.payload.participants.forEach(renderParticipant);
             layoutSeats();
             myCurrentVote = data.payload.your_vote;
@@ -1144,9 +1177,17 @@ function connect() {
             if (recessOpen !== recessWas || (recessOpen && !walkers.size)) applyRecess(recessOpen);
         } else if (data.type === 'participant.joined') {
             renderParticipant(data.participant);
+            syncThrowTargets();
         } else if (data.type === 'participant.left') {
             const seat = document.getElementById('participant-' + data.participant_id);
-            if (seat) { seat.classList.add('is-offline'); seat.querySelector('.seat-state').textContent = 'Ausente'; }
+            if (seat) {
+                seat.classList.add('is-offline');
+                seat.classList.remove('is-thinking');
+                seat.querySelector('.seat-state').textContent = 'Ausente';
+                const reminder = seat.querySelector('.seat-reminder');
+                if (reminder) reminder.hidden = true;
+                syncThrowTargets();
+            }
         } else if (data.type === 'participant.voted') {
             if (data.participant_id === myParticipantId) confirmedVote = data.has_voted ? myCurrentVote : null;
             const seat = document.getElementById('participant-' + data.participant_id);
@@ -1163,8 +1204,7 @@ function connect() {
                 return;
             }
             const seat = document.getElementById('participant-' + data.participant_id);
-            if (seat) { seat.remove(); layoutSeats(); syncTableMarks(); syncThrowTargets(); }
-            walkers.delete(data.participant_id);
+            if (seat) { discardSeat(seat); layoutSeats(); syncTableMarks(); syncThrowTargets(); }
         } else if (data.type === 'room.deck_changed') {
             deckExpanded = data.expanded;
             if (deckSwitch) deckSwitch.setAttribute('aria-pressed', String(deckExpanded));
@@ -1276,6 +1316,15 @@ function finishIssue() {
 /* One delegated listener for the seats, so it keeps working for seats that arrive
    over the WebSocket. */
 document.getElementById('participants-list').addEventListener('click', event => {
+    const name = event.target.closest('.seat-name');
+    if (name) {
+        const dialog = document.getElementById('seat-details');
+        dialog.querySelector('h2').textContent = name.querySelector('bdi').textContent;
+        const role = name.querySelector('.seat-crown') ? 'Facilitador' : 'Participante';
+        dialog.querySelector('p').textContent = role + (name.querySelector('.seat-self') ? ' · Tú' : '');
+        dialog.showModal();
+        return;
+    }
     const aim = event.target.closest('.seat-avatar[data-throw-target]');
     if (aim && !aim.disabled) { throwAt(aim.dataset.throwTarget); return; }
     const remind = event.target.closest('.seat-reminder[data-remind]');
