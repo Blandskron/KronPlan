@@ -8,8 +8,9 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
 
 - Inventario inicial del 15-12-2026. Repositorio público personal, main predeterminada,
   main y develop sin protección, sin rulesets ni CODEOWNERS. Squash y merge disponibles,
-  borrado automático apagado. Solo el propietario tiene escritura. CI corre en GitHub
-  Actions (15368). Comprobar el CI de main, develop y las PR abiertas.
+  borrado automático apagado. Solo el propietario tiene escritura. CI verificado en
+  [KP-10](https://github.com/Blandskron/KronPlan/pull/28) con GitHub Actions (15368).
+  [CI de develop](https://github.com/Blandskron/KronPlan/actions/runs/49701839507) verde tras integrar KP-10. Comprobar también main y las PR abiertas.
 - Conservar el límite de solo revisión solicitado para @blandskron-AI. La API devuelve
   read. Puede emitir una revisión, pero su aprobación no satisface la regla nativa.
   No concederle escritura ni incluirlo en CODEOWNERS. El tipo User tampoco demuestra
@@ -51,7 +52,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
    después de cada operación. No sustituir controles ajenos.
 3. Aplicar tags.json y tag-creation.json en una ventana sin publicaciones. La excepción
    permite crear v* a administradores, sin permitir modificar ni borrar tags protegidos.
-   La publicación de versiones sigue necesitando su propia autorización.
+   La autorización de release y validación de procedencia de KP-10 siguen siendo necesarias.
 4. Confirmar en una PR lista que el check G4 de revisión independiente se ejecuta
    desde GitHub Actions (15368) junto a CI. Aplicar develop.json y main.json solo
    con ambos checks disponibles. Sin excepciones de rama. Verificar CI estricto,
@@ -59,7 +60,7 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
    conversaciones resueltas y bloqueo de borrado y force push. Solo merge en main.
    Develop admite squash para trabajo y merge para sincronizar. El revisor debe verificar
    el método según origen. Mantener desactivado el borrado automático de permanentes.
-   Las temporales las borra cleanup.yml tras integrar en develop.
+   Las temporales las borra cleanup.yml tras integrar en develop (ver ADR-011).
 5. Con CI estricto, reservar la ventana de promoción hasta sincronizar main → develop
    antes de integrar más trabajo. Si las ramas divergen, pausar y resolver la divergencia
    mediante una rama temporal desde develop que incorpore main y una PR con merge commit
