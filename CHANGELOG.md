@@ -6,10 +6,14 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-17
+
 ### Seguridad
 - Actualización de Django a 6.1.4 y controles de secretos y dependencias en CI.
+- Pruebas con dos sesiones y WebSockets reales para proteger la privacidad del voto al reconectar.
 
 ### Añadido
+- Resumen de resultados y estimación final de historias, con controles de ronda accesibles.
 - Identidad **KronPlan by Blandskron** con firma por tema, favicon y tarjeta social.
 - Portada con ronda interactiva de ejemplo, galería de GitHub Pages y capturas actualizadas.
 - Selector de tema claro, oscuro y sistema con persistencia y compatibilidad con la clave anterior.
@@ -79,6 +83,7 @@ llamarla por su nombre y validar cada cambio antes de que llegue a `main`.
 - `djangorestframework`, que estaba instalado y declarado sin ningún uso: no hay
   serializadores, vistas ni rutas de DRF en el proyecto.
 
-[Sin publicar]: https://github.com/Blandskron/KronPlan/compare/v1.0.1...HEAD
+[Sin publicar]: https://github.com/Blandskron/KronPlan/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Blandskron/KronPlan/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Blandskron/KronPlan/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Blandskron/KronPlan/releases/tag/v1.0.0

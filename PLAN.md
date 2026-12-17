@@ -8,6 +8,5 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 55 | test/kp-55-integral | — | rooms/tests, Playwright y docs/TESTING | ASGI multisesión desde creación hasta reconexión, reveal y reset, sin votos ajenos en DOM ni frames previos, contraste y Lighthouse público ≥95 rendimiento y 100 accesibilidad, prácticas y SEO | Regresión, revertir unidad causante |
-| 56 | chore/kp-56-candidato | 55 | CHANGELOG, pyproject y guías | CI verde, hashes, humo y recuperación probada, aprobación humana | Inconsistencia, retirar candidato |
+| 56 | test/kp-55-integral | — | CHANGELOG, pyproject y guías | CI verde, hashes, humo y recuperación probada, aprobación humana | Inconsistencia, retirar candidato |
 | 57 | develop | 56 | PR develop → main | Revisar SHA, merge commit autorizado, CI de main, sincronización sin publicar release y que develop sigue existiendo tras la promoción | Fallo, parar promoción y revertir vía PR |
