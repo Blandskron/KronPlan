@@ -26,7 +26,7 @@ KronPlan permite estimar historias en equipo. El facilitador comparte un enlace,
 
 ### Entrar por invitación
 
-Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y color es opcional. No necesitas registrarte.
+Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y color es opcional. No necesitas registrarte. Si corriges el nombre, se conservan tus elecciones. Al volver a abrir el enlace en la misma sesión del navegador, recuperas tu asiento mientras la sala siga abierta y tengas acceso.
 
 ### Votar
 

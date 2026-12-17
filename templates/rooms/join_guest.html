@@ -3,14 +3,16 @@
 {% block shell_class %}narrow-shell{% endblock %}
 {% block content %}
 {% include 'rooms/_table_sprite.html' %}
-<section class="join-layout">
-    <div class="join-table-preview" aria-hidden="true"><span class="preview-seat seat-a"></span><span class="preview-seat seat-b"></span><span class="preview-seat seat-c"></span><span class="preview-seat seat-d"></span><div class="preview-table"><span>Kron<br>Plan</span></div></div>
-    <div class="form-card-content join-content"><span class="eyebrow">Te invitaron a jugar</span><h1>{{ room.name }}</h1><p class="form-intro">Elige el nombre que verá el equipo y con qué te sientas a la mesa. No necesitas crear una cuenta.</p>
+<section class="join-layout" aria-labelledby="join-title">
+    <div class="join-content">
+        <span class="eyebrow">Invitación a la sala</span>
+        <h1 id="join-title">{{ room.name }}</h1>
+        <p>Entra con el nombre que verá tu equipo. No necesitas cuenta.</p>
         <form method="post" class="stack-form" id="join-form">{% csrf_token %}
             {% include "partials/_field.html" with field=form.display_name only %}
 
             <fieldset class="pick-grid pick-pet">
-                <legend>{{ form.pet.label }}</legend>
+                <legend>{{ form.pet.label }} <span>(opcional)</span></legend>
                 {{ form.pet.errors }}
                 <ul>
                     {% for choice in form.pet %}
@@ -26,7 +28,7 @@
             </fieldset>
 
             <fieldset class="pick-grid pick-color">
-                <legend>{{ form.color_index.label }}</legend>
+                <legend>{{ form.color_index.label }} <span>(opcional)</span></legend>
                 {{ form.color_index.errors }}
                 <ul>
                     {% for choice in form.color_index %}
@@ -41,12 +43,12 @@
             <div class="pick-preview" id="pick-preview">
                 <span class="seat-pet" aria-hidden="true" hidden><svg viewBox="0 0 40 40"><use href="#pet-gato"></use></svg></span>
                 <span class="seat-avatar" aria-hidden="true" hidden><svg viewBox="0 0 30 22"><use href="#face-sereno"></use></svg></span>
-                <span id="pick-caption">Si no eliges, te asignamos una mascota y un color al entrar.</span>
+                <span id="pick-caption" role="status">Si prefieres, te asignamos mascota y color al entrar.</span>
             </div>
 
             {% include "partials/_button.html" with label="Tomar asiento" variant="primary" block_width=True only %}
         </form>
-        <p class="privacy-note"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-shield-check"></use></svg> Tu voto seguirá oculto hasta que el facilitador lo revele.</p>
+        <p class="privacy-note"><svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-shield-check"></use></svg> Tu voto es privado hasta que se revelen las cartas.</p>
     </div>
 </section>
 
@@ -65,12 +67,15 @@
         if (pet) petUse.setAttribute('href', '#pet-' + pet.value);
         if (colour) preview.style.setProperty('--seat-hue', 'var(--seat-hue-' + colour.value + ')');
         petBox.hidden = !pet;
-        avatarBox.hidden = !pet && !colour;
-        caption.textContent = pet || colour
-            ? 'Así te verá el equipo en la mesa.'
-            : 'Si no eliges, te asignamos una mascota y un color al entrar.';
+        avatarBox.hidden = !colour;
+        const choices = [pet, colour].filter(Boolean).map(input => input.labels[0].textContent.trim());
+        caption.textContent = choices.length
+            ? choices.join(' · ') + (choices.length === 1 ? ' · ' + (pet ? 'Color automático' : 'Mascota automática') : '')
+            : 'Si prefieres, te asignamos mascota y color al entrar.';
     }
 
+    const error = form.querySelector('[aria-invalid="true"]');
+    if (error) error.focus();
     form.addEventListener('change', event => {
         if (event.target.name === 'pet' || event.target.name === 'color_index') refresh();
     });
