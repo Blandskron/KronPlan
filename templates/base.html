@@ -57,18 +57,33 @@
             });
         })();
     </script>
-    <meta name="description" content="KronPlan — Agile Planning &amp; Estimation. Plan together. Build better. Open Source · By BLANDSKRON.">
+    {% static 'brand/kp31/social.png' as social_image %}
+    {% with title="KronPlan by Blandskron · Planning poker" description="Estimación ágil en tiempo real. Cada persona vota en privado y el equipo revela las cartas al mismo tiempo." %}
+    <meta name="description" content="{{ description }}">
+    <meta name="author" content="Blandskron">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="KronPlan">
-    <meta property="og:title" content="KronPlan — Agile Planning &amp; Estimation">
-    <meta property="og:description" content="Plan together. Build better. Plataforma open source de planificación y estimación ágil en tiempo real por BLANDSKRON.">
-    <meta property="og:image" content="{% static 'brand/social-card.svg' %}">
+    <meta property="og:site_name" content="KronPlan by Blandskron">
+    <meta property="og:title" content="{{ title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ social_image }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="KronPlan by Blandskron. Voten en privado. Revelen juntos.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ title }}">
+    <meta name="twitter:description" content="{{ description }}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ social_image }}">
+    <meta name="twitter:image:alt" content="KronPlan by Blandskron. Voten en privado. Revelen juntos.">
+    {% endwith %}
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="KronPlan">
-    <link rel="icon" type="image/svg+xml" href="{% static 'brand/favicon.svg' %}">
-    <title>{% block title %}KronPlan — Agile Planning &amp; Estimation{% endblock %}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'brand/kp31/icon-32.png' %}">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'brand/kp31/favicon.svg' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'brand/kp31/icon-180.png' %}">
+    <title>{% block title %}KronPlan by Blandskron · Planning poker en tiempo real{% endblock %}</title>
     <link rel="preload" href="{% static 'kds/assets/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'kds/kronplan.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
@@ -77,9 +92,9 @@
     {% include 'partials/_icons.html' %}
     <a class="skip-link" href="#main-content">Saltar al contenido</a>
     <header class="site-header">
-        <a class="site-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" aria-label="KronPlan, inicio">
-            <img class="brand-mark-svg" src="{% static 'brand/kronplan-mark.svg' %}" alt="" width="40" height="40">
-            <span class="brand-copy"><strong>KronPlan</strong><small>Agile Planning &amp; Estimation</small></span>
+        <a class="site-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" aria-label="KronPlan by Blandskron, inicio">
+            <img class="brand-light" src="{% static 'brand/kp31/logo-light.png' %}" alt="" width="160" height="52">
+            <img class="brand-dark" src="{% static 'brand/kp31/logo-dark.png' %}" alt="" width="160" height="52">
         </a>
         <nav class="site-nav" aria-label="Navegación principal">
             {% if user.is_authenticated %}
