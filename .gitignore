@@ -228,3 +228,4 @@ __pycache__/
 .run/
 # trazas y capturas de Playwright cuando un test de navegador falla
 test-results/
+node_modules/

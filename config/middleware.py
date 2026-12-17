@@ -38,13 +38,13 @@ class ContentSecurityPolicyMiddleware:
 
         # El admin de Django trae su propio JavaScript en línea sin nonce. Aplicarle
         # esta política lo rompería, y no es la superficie que se quiere proteger.
-        if request.path.startswith('/admin/'):
+        if request.path.startswith("/admin/"):
             return response
 
         header = (
-            'Content-Security-Policy-Report-Only'
-            if getattr(settings, 'CSP_REPORT_ONLY', False)
-            else 'Content-Security-Policy'
+            "Content-Security-Policy-Report-Only"
+            if getattr(settings, "CSP_REPORT_ONLY", False)
+            else "Content-Security-Policy"
         )
         if header not in response:
             response[header] = self.policy(request)
@@ -53,21 +53,23 @@ class ContentSecurityPolicyMiddleware:
     @staticmethod
     def policy(request):
         host = request.get_host()
-        scheme = 'wss' if request.is_secure() else 'ws'
-        return '; '.join([
-            "default-src 'self'",
-            "base-uri 'self'",
-            "object-src 'none'",
-            "frame-ancestors 'none'",
-            "form-action 'self'",
-            "img-src 'self' data:",
-            "font-src 'self' https://fonts.gstatic.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            f"script-src 'self' 'nonce-{request.csp_nonce}'",
-            f"connect-src 'self' {scheme}://{host}",
-        ])
+        scheme = "wss" if request.is_secure() else "ws"
+        return "; ".join(
+            [
+                "default-src 'self'",
+                "base-uri 'self'",
+                "object-src 'none'",
+                "frame-ancestors 'none'",
+                "form-action 'self'",
+                "img-src 'self' data:",
+                "font-src 'self'",
+                "style-src 'self' 'unsafe-inline'",
+                f"script-src 'self' 'nonce-{request.csp_nonce}'",
+                f"connect-src 'self' {scheme}://{host}",
+            ]
+        )
 
 
 def csp_nonce(request):
     """Context processor: expone el nonce a las plantillas."""
-    return {'csp_nonce': getattr(request, 'csp_nonce', '')}
+    return {"csp_nonce": getattr(request, "csp_nonce", "")}

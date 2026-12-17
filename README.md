@@ -1,157 +1,90 @@
-# KronPlan — Agile Planning & Estimation
+# KronPlan by Blandskron
 
-![KronPlan — Agile Planning & Estimation](static/brand/social-card.svg)
+**Planning poker en tiempo real para equipos que quieren estimar sin influirse entre sí.** Quien facilita crea una sala y comparte su enlace. Los invitados eligen un nombre y pueden votar sin registrarse. Hasta que se revelan las cartas, cada persona ve su propia elección y quién ha votado, pero no los valores del resto.
 
-[![CI](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Blandskron/KronPlan?sort=semver)](https://github.com/Blandskron/KronPlan/releases/latest)
-[![GitHub Pages Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-7C3AED)](https://blandskron.github.io/KronPlan/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[Probar la demostración en GitHub Pages](https://blandskron.github.io/KronPlan/) · [Instalación local](#instalar-kronplan) · [Guía de producto](docs/PRODUCT.md) · [Cambios](CHANGELOG.md)
 
-**KronPlan** (*Plan together. Build better.*) is an open source, fast, and privacy-first agile planning and estimation platform by **BLANDSKRON**. Built natively with Django, WebSockets, HTML, CSS, and Vanilla JavaScript—no SPA frameworks, zero build bloat.
+![KronPlan en modo oscuro con cuatro personas votando una historia](docs/screenshots/current/votacion-dark-1440.png)
 
-> **Interactive Visual Showcase (GitHub Pages):** [blandskron.github.io/KronPlan](https://blandskron.github.io/KronPlan/) — explore the full 10-step live flow and all views in Dark, Light, Desktop, and Mobile modes.
+## Una ronda de principio a fin
 
-## Features
-- **Facilitator & Guest Architecture:** Only the creator needs an account. Guests join simply by entering a name via a shared URL (`/p/<public_id>/`).
-- **Real-time WebSockets:** Powered by Django Channels and Redis. Live updates for participants joining, voting status, issue switching, deck expansion, and synchronized reveal.
-- **Vote Privacy Guarantee:** Server-Side Authority ensures vote payloads are never transmitted to clients until the facilitator explicitly triggers a reveal.
-- **Issue Tracking:** Built-in queue for issues to be estimated, allowing the facilitator to focus discussion, save the final estimate, and move to the next story.
-- **A Table, Not a Form:** Seats are arranged on an arc-length-computed elliptical ring, the felt reports the round live, the deck is a fanned hand with optional keyboard shortcuts (`0–9`, `?`, arrow keys), and the reveal triggers a countdown, staggered 3D card flip, and consensus highlight.
-- **Characters:** Each person chooses a pet and color (or receives a deterministic hash-derived identity) that reflects round state without creating pressure.
-- **Optional Playful Layer:** Soft cosmetic throws and recess mode—rate-limited by the server, non-accumulating, and independently toggleable per room and per screen (see `docs/DECISIONS.md` ADR-005).
-- **BLANDSKRON / KronPlan Design System:** Dark mode by default with Light and System themes, `Sora` + `Inter` + `JetBrains Mono`, WCAG 2.2 AA calibrated contrast, Lucide SVG icons, and GPU-only animations respecting `prefers-reduced-motion`.
+1. **Crea la sala.** Regístrate o inicia sesión. En **Mis salas**, elige **Nueva sala**. Puedes añadir historias o empezar con una estimación libre.
+2. **Invita al equipo.** Pulsa **Compartir** y envía el enlace por un canal privado. Cada invitado puede elegir un nombre, una mascota y un color.
+3. **Voten en privado.** Elijan una carta y cámbienla si lo necesitan. El servidor mantiene ocultos los valores ajenos hasta la revelación.
+4. **Revelen y conversen.** Quien facilita pulsa **Revelar votos**. Pueden comparar las estimaciones, repetir la ronda o guardar el resultado de la historia.
 
-## Video Walkthrough (Narrated in Spanish)
+La [página de demostración](https://blandskron.github.io/KronPlan/) utiliza cartas ficticias y capturas. Para participar en una sesión real necesitas el enlace de una sala en una instancia de KronPlan.
 
-Watch the full end-to-end narrated walkthrough (2m 25s, 720p H.264 + Spanish voiceover and WebVTT captions) directly on GitHub Pages or download the video from the repository:
+## Capturas de la aplicación
 
-[![Watch KronPlan Walkthrough Video](docs/media/kronplan-video-poster.png)](https://blandskron.github.io/KronPlan/#video)
-
-- **Watch online with chapters:** [blandskron.github.io/KronPlan/#video](https://blandskron.github.io/KronPlan/#video)
-- **Video file (`7.1 MB`):** [`docs/media/kronplan-walkthrough.mp4`](docs/media/kronplan-walkthrough.mp4)
-- **Spanish captions (WebVTT):** [`docs/media/kronplan-walkthrough.es.vtt`](docs/media/kronplan-walkthrough.es.vtt)
-
-<details>
-<summary>Video chapters (10 sections · 02:25)</summary>
-
-| Time | Chapter |
+| [Inicio](docs/screenshots/current/inicio-light-1440.png) | [Mis salas](docs/screenshots/current/salas-dark-1440.png) |
 | --- | --- |
-| `00:00` | 01 · Presentación de KronPlan |
-| `00:19` | 02 · Registro y Dashboard Bento |
-| `00:35` | 03 · Nueva sala y cola de historias |
-| `00:50` | 04 · Ingreso de invitados sin cuenta |
-| `01:01` | 05 · Mesa en vivo y privacidad del voto |
-| `01:18` | 06 · Baraja larga y personaje |
-| `01:31` | 07 · Modo recreo y capa lúdica |
-| `01:43` | 08 · Revelación sincronizada y consenso |
-| `01:58` | 09 · Ronda dividida y análisis |
-| `02:10` | 10 · Modo claro, oscuro y cierre |
+| ![Inicio en tema claro](docs/screenshots/current/inicio-light-1440.png) | ![Panel de salas en tema oscuro](docs/screenshots/current/salas-dark-1440.png) |
+| **Invitación** | **Resultados** |
+| ![Entrada como invitado](docs/screenshots/current/invitacion-dark-1440.png) | ![Cartas reveladas](docs/screenshots/current/resultados-light-1440.png) |
 
-</details>
+### En el teléfono
 
-## Screenshots & Product Flow
+| Crear sala | Votar | Revelar |
+| --- | --- | --- |
+| ![Formulario móvil en claro](docs/screenshots/current/crear-light-390.png) | ![Votación móvil en oscuro](docs/screenshots/current/votacion-dark-390.png) | ![Resultados móviles en claro](docs/screenshots/current/resultados-light-390.png) |
 
-### Dark & Light Modes (Desktop)
+[Ver las siete pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/). Las capturas proceden de una instancia local con datos de ejemplo y cuatro sesiones conectadas por WebSocket.
 
-| Live Voting (Dark Mode — Default) | Live Voting (Light Mode — High Contrast) |
-| --- | --- |
-| ![Room voting in dark mode](docs/screenshots/views/room-voting-desktop-dark.png) | ![Room voting in light mode](docs/screenshots/views/room-voting-desktop-light.png) |
+## Instalar KronPlan
 
-| Revealed Round & Distribution (Dark) | Revealed Round & Distribution (Light) |
-| --- | --- |
-| ![Room revealed in dark mode](docs/screenshots/views/room-revealed-desktop-dark.png) | ![Room revealed in light mode](docs/screenshots/views/room-revealed-desktop-light.png) |
+KronPlan requiere **Python 3.12 o posterior**. La versión declarada es **1.0.1** en [pyproject.toml](pyproject.toml). Los cambios aún sin publicar se documentan en el [changelog](CHANGELOG.md).
 
-### End-to-End Product Flow
+### Desarrollo local con SQLite
 
-| 1. Public Landing | 2. Passwordless Guest Join & Pet Identity |
-| --- | --- |
-| ![Landing page](docs/screenshots/views/landing-desktop-dark.png) | ![Guest join screen](docs/screenshots/flow/04-guest-join.png) |
+Clona el repositorio y ejecuta estos comandos en PowerShell desde su raíz.
 
-| 3. Extended Deck & Character Picker | 4. Interactive Recess Mode |
-| --- | --- |
-| ![Long deck and character picker](docs/screenshots/flow/06-character-long-deck.png) | ![Recess mode on the felt](docs/screenshots/flow/07-recess-mode.png) |
-
-| 5. Synchronized Reveal & Consensus | 6. Facilitator Bento Dashboard |
-| --- | --- |
-| ![Unanimous consensus reveal](docs/screenshots/flow/08-reveal-consensus.png) | ![Dashboard with Bento metrics](docs/screenshots/views/dashboard-desktop-dark.png) |
-
-### Mobile Experience (`390×844` — Dark & Light)
-
-| Landing (Dark) | Dashboard (Light) | Voting Sheet (Dark) | Revealed (Light) |
-| --- | --- | --- | --- |
-| ![Landing mobile dark](docs/screenshots/views/landing-mobile-dark.png) | ![Dashboard mobile light](docs/screenshots/views/dashboard-mobile-light.png) | ![Room voting mobile dark](docs/screenshots/views/room-voting-mobile-dark.png) | ![Room revealed mobile light](docs/screenshots/views/room-revealed-mobile-light.png) |
-
-## Brand & Design Documentation
-- Brand Identity: [docs/BRAND_GUIDELINES.md](docs/BRAND_GUIDELINES.md)
-- Design System & Tokens: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
-- Architecture & ADRs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md)
-
-## Tech Stack
-- **Backend:** Python 3.12+ (3.15-slim in Docker), Django 6.1
-- **Real-time:** Django Channels, Daphne, Redis (Production), Vanilla JS (Frontend)
-- **Database:** PostgreSQL (Production) / SQLite (Local)
-- **Testing:** Pytest, pytest-django, Playwright
-- **CI:** GitHub Actions — Ruff lint, Pytest with ≥ 80% coverage floor, Playwright E2E, `check --deploy`, and Docker boot verification
-
-## Getting Started (Local Development)
-
-### 1. Setup Environment
 ```powershell
-python --version # Python 3.12+ is required (Django 6.1 needs it)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
-```
-
-### 2. Database Setup
-```powershell
+$env:DJANGO_DEBUG = "True"
 python manage.py migrate
-```
-
-### 3. Run Server
-```powershell
 python manage.py runserver
 ```
-Navigate to `http://localhost:8000`.
 
-### 4. Running Tests
+En macOS o Linux usa `source .venv/bin/activate` y `export DJANGO_DEBUG=True`. Abre [localhost:8000](http://localhost:8000/). Crea una sala y abre el enlace en una ventana privada para probar el flujo de invitado. Sin `REDIS_URL`, el canal en memoria sirve para un solo proceso.
+
+### Entorno local con PostgreSQL y Redis
+
+Con Docker Compose y una clave temporal en PowerShell puedes probar los tres servicios de [docker-compose.yml](docker-compose.yml).
+
 ```powershell
-python -m pytest . -p no:cacheprovider
+$env:DJANGO_SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(64))"
+docker compose up --build -d
+```
+
+Abre [localhost:8000](http://localhost:8000/) y usa `docker compose down` para detener los servicios. Las credenciales de ejemplo de Compose son solo para desarrollo local.
+
+### Despliegue
+
+Usa un servidor ASGI con soporte WebSocket, PostgreSQL y Redis. Configura `DJANGO_DEBUG=False`, una clave secreta propia, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` y `REDIS_URL`. Revisa [.env.example](.env.example) y la [guía de seguridad](docs/SECURITY.md). No subas secretos al repositorio.
+
+## Tecnología y pruebas
+
+Django 6.1, Channels y Daphne gestionan las salas. La interfaz usa plantillas de Django, CSS y JavaScript nativo. [KronDesignSystem](docs/KDS.md) proporciona los tokens y las fuentes locales. Puedes elegir Claro, Oscuro o Sistema desde la cabecera.
+
+Con el entorno de desarrollo activado, ejecuta las pruebas en PowerShell.
+
+```powershell
 python -m ruff check .
 python manage.py check
-```
-
-With coverage (CI floor: 80%):
-```powershell
+python manage.py makemigrations --check --dry-run
 python -m pytest . --cov --cov-report=term-missing
+python -m playwright install chromium
+$env:DJANGO_ALLOW_ASYNC_UNSAFE = "true"
+try { python -m pytest -m e2e } finally { Remove-Item Env:DJANGO_ALLOW_ASYNC_UNSAFE }
 ```
 
-Browser tests live behind the `e2e` marker (`docs/TESTING.md`):
-```powershell
-python -m playwright install chromium   # once
-$env:DJANGO_ALLOW_ASYNC_UNSAFE = "true"; python -m pytest -m e2e
-```
+[Arquitectura](docs/ARCHITECTURE.md) · [Desarrollo](docs/DEVELOPER_GUIDE.md) · [Pruebas](docs/TESTING.md) · [Integración continua](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml)
 
-## Production Deployment
+## Contribuciones y licencia
 
-Includes `Dockerfile` and `docker-compose.yml` configured for PostgreSQL and Redis:
+Abre las PR de trabajo hacia `develop`. La promoción a `main` se realiza por PR y GitHub Pages sirve el [index.html](index.html) de esa rama. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y [AGENTS.md](AGENTS.md). Para informar de vulnerabilidades sigue [SECURITY.md](SECURITY.md).
 
-```bash
-docker-compose up --build -d
-```
-
-For production, set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and `DATABASE_URL` when using an external database. Start from `.env.example`; never commit `.env`.
-
-## Contributing & Security
-
-`main` is always deployable; changes arrive through CI-verified pull requests ([CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md)).
-Release history: [CHANGELOG.md](CHANGELOG.md).
-Found a security bug? Do not open a public issue — see [SECURITY.md](SECURITY.md).
-
-## License
-
-MIT. See [LICENSE](LICENSE).
-
----
-*Open Source · By BLANDSKRON — Plan together. Build better.*
+[Licencia MIT](LICENSE) · KronPlan by Blandskron

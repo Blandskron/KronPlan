@@ -23,9 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Verificar tag anotado en la línea principal de main
+        run: python .github/scripts/flow.py release
       # Un tag que no coincide con pyproject.toml produce una release que miente sobre lo
       # que contiene. Se comprueba aquí porque es barato y el error es caro de deshacer.
       - name: Comparar el tag con pyproject.toml y el CHANGELOG
@@ -54,6 +58,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: kronplan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: delivery
+      - name: G5 · Verificar la imagen antes de publicar
+        run: bash .github/scripts/verify-image.sh delivery
+
       - name: Extraer las notas del CHANGELOG
         run: |
           set -euo pipefail
@@ -68,4 +79,4 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             --title "KronPlan ${GITHUB_REF_NAME}" \
             --notes-file release-notes.md \
-            --verify-tag
+            --verify-tag delivery/kronplan.tar.gz delivery/image.id delivery/commit.sha delivery/SHA256SUMS

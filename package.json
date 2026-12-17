@@ -1,0 +1,11 @@
+{
+  "name": "kronplan",
+  "private": true,
+  "scripts": {
+    "kds:sync": "node scripts/kds.mjs",
+    "kds:check": "node scripts/kds.mjs --check"
+  },
+  "devDependencies": {
+    "@blandskron/design-system": "0.1.0-alpha.1"
+  }
+}

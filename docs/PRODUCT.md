@@ -52,12 +52,12 @@ Flujo central: Crear sala → compartir enlace → escribir nombre → votar.
 
 ## 5. Design System
 
-La especificación completa de identidad visual y tokens vive en [`docs/BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md) y [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+La [matriz oficial](KDS.md) y el [puente de roles](DESIGN_SYSTEM.md) definen la interfaz Django.
+La raíz `.kron` con `data-brand="kronplan"` recibe los tokens locales `--kron-*`.
+La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surface` y `--accent`.
 
-El frontend declara una sola vez sus primitivas de marca `--kp-*` en `static/css/style.css` y las traduce a los tokens semánticos que consumen los componentes (`--bg`, `--surface`, `--accent`, `--felt`…).
-
-- **Temas:** modo oscuro por defecto (`dark`), modo claro (`light`) y preferencia del sistema (`system`), almacenados en navegador y verificados bajo WCAG 2.2 AA.
-- **Tipografía:** **Sora** (títulos/display), **Inter** (interfaz/cuerpo) y **JetBrains Mono** (cartas, códigos y cifras tabulares), con respaldo del sistema.
+- **Temas:** oscuro por defecto, claro y sistema. La preferencia se aplica antes del CSS. Validar contraste WCAG 2.2 AA por pantalla.
+- **Tipografía:** Inter local para títulos y cuerpo, JetBrains Mono local para cartas, códigos y cifras, con respaldo del sistema.
 - **Escala, forma y movimiento:** base espacial de 4 px, radios de `8/12/16/24/999 px`, iconografía Lucide SVG (`templates/partials/_icons.html`), microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
 
 ### La regla que más fácil se rompe
@@ -72,8 +72,13 @@ Por debajo de 821px la interfaz deja de comportarse como una página y pasa a co
 aplicación. Ver `docs/ROOM_VISUAL_DESIGN.md` para el detalle de la sala; en resumen:
 
 - Barra superior fija y compacta con la identidad y el tema, respetando `env(safe-area-inset-top)`.
-- **Barra de pestañas inferior** con los destinos de la app. Antes los enlaces del encabezado
-  simplemente desaparecían en pantalla pequeña y no reaparecían en ningún sitio: el usuario de
-  teléfono se quedaba sin crear sala ni cerrar sesión.
+- La cabecera y las pestañas comparten destinos. Hasta 820 px se usa la barra inferior.
+  Los visitantes tienen Inicio, Ingresar y Crear cuenta. Con sesión se muestran Mis salas,
+  Nueva sala y Salir. La salida requiere POST y CSRF. La página actual lleva subrayado y
+  `aria-current="page"`. El enlace de salto lleva directamente al contenido.
+- El icono de tema recorre los tres modos. El selector nativo permite elegir directamente
+  Claro, Oscuro o Sistema. Ambos conservan la misma preferencia al navegar.
+- El pie enlaza al código fuente sin enviar la URL de origen. Se oculta en la mesa
+  hasta 700 px para dejar espacio a la baraja.
 - En la sala, la baraja se ancla encima de la barra de pestañas inferior, reservando la suma de ambas alturas para votar con un solo toque sin perder la navegación.
 - `100dvh` en lugar de `100vh`, y `env(safe-area-inset-*)` en todo lo anclado.

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KronPlan">
+  <rect x="5" y="8" width="42" height="52" rx="9" transform="rotate(-12 26 34)" fill="#0d0d0d" stroke="#D97706" stroke-width="3"/>
+  <rect x="12" y="2" width="48" height="60" rx="10" fill="#D97706" stroke="#0d0d0d" stroke-width="3"/>
+  <path d="M22 15h7v14l12-14h9L36 31l15 18h-9L29 34v15h-7Z" fill="#0d0d0d"/>
+</svg>
