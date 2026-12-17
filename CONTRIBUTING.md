@@ -15,6 +15,10 @@ Perfil B con al menos una aprobación humana independiente vigente.
 2. Abre pronto una PR temporal hacia `develop`, en borrador mientras falte evidencia.
    Integra por squash convencional conservando autor y coautorías. Comprueba el SHA integrado,
    las dependencias y la ausencia de trabajo exclusivo antes de limpiar una rama temporal.
+   [Limpieza de ramas](.github/workflows/cleanup.yml) lo hace al integrar en develop:
+   borra la rama remota solo si es temporal, interna, sigue en el SHA integrado y ninguna
+   PR abierta apunta a ella. Nunca alcanza main ni develop. Localmente basta
+   `git fetch --prune origin` y `git branch -D` de la rama ya verificada.
 3. Promueve por PR desde `develop` del mismo repositorio hacia `main`. Usa merge commit
    para conservar los ancestros del lote y evitar que reaparezca en promociones futuras.
    Verifica la ascendencia y el CI de main. Si main tiene cambios exclusivos, sincroniza

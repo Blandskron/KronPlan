@@ -3,7 +3,7 @@
   "annex": "A.1",
   "profile": "B",
   "exception": "ADR-010",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "adapters": {
     "codex": ".agents/skills",
     "fallback": "AGENTS.md"
@@ -38,7 +38,7 @@
       "name": "blandskron-git-commits",
       "event": "Antes de cada commit o squash",
       "path": ".agents/skills/blandskron-git-commits/SKILL.md",
-      "sha256": "f10cf6aea880df42f28863a1434ab951ed2dcaff26446e833161443d0fb06216"
+      "sha256": "1fe17391e2dc3242242789172868a167a604b511d3f6bb53347b339578b3c6b4"
     },
     {
       "name": "blandskron-git-pull-request",

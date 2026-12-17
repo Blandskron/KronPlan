@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Blandskron. All rights reserved.
+#
+# Borra la rama temporal cuando su PR se integra en develop. La política está en
+# flow.py: nunca alcanza main ni develop, así que la promoción develop → main y la
+# sincronización main → develop no borran nada.
+name: Limpieza de ramas
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: cleanup-${{ github.event.pull_request.number }}
+
+jobs:
+  cleanup:
+    name: Borrar rama integrada
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
+      - name: Validar que la rama es temporal y del mismo repositorio
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: python3 -I .github/scripts/flow.py cleanup
+      - name: Borrar si la punta es la integrada y nada depende de ella
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/delete-branch.sh

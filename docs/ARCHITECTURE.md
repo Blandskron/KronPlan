@@ -77,6 +77,8 @@ por sala en `guest_tokens`.
 - `room.closed`: El facilitador cerró la sala. Sin payload. Lo emite la vista HTTP de
   cierre, que hasta entonces sólo escribía una fila: los sockets abiertos seguían vivos
   y nadie dentro se enteraba. El cliente recarga para que la vista decida qué ve cada uno.
+  Con la sala cerrada, el consumidor responde `4403` a cualquier socket nuevo salvo el
+  del facilitador. El cliente recarga una vez ante un `4403` sin aviso previo.
 - `room.deck_changed`: El facilitador alternó entre las dos barajas. Lleva
   `{"deck": [...], "expanded": true|false, "cleared_participant_ids": [3, 9]}`. La
   última lista es quién se quedó sin voto porque su carta ya no existe: sin ella esas

@@ -12,7 +12,7 @@ from .forms import GuestJoinForm, IssueForm, PokerRoomForm
 from .identity import COLOR_CHOICES, PETS
 from .models import Participant, PokerRoom
 from .playful import THROWABLES
-from .services import RoomFullError, require_free_seat
+from .services import MAX_PARTICIPANTS, RoomFullError, require_free_seat
 
 
 @login_required
@@ -21,17 +21,18 @@ def create_room(request):
     HTTP View for Facilitators to create a new PokerRoom.
     Requires authentication. Upon creation, automatically redirects to the new room.
     """
-    if request.method == 'POST':
+    if request.method == "POST":
         form = PokerRoomForm(request.POST)
         if form.is_valid():
             room = form.save(commit=False)
             room.owner = request.user
             room.save()
-            return redirect('room_detail', public_id=room.public_id)
+            return redirect("room_detail", public_id=room.public_id)
     else:
         form = PokerRoomForm()
 
-    return render(request, 'rooms/create_room.html', {'form': form})
+    return render(request, "rooms/create_room.html", {"form": form})
+
 
 def room_detail(request, public_id):
     """
@@ -45,8 +46,8 @@ def room_detail(request, public_id):
     room = get_object_or_404(PokerRoom, public_id=public_id)
     is_owner = request.user == room.owner
 
-    if room.status == 'closed' and not is_owner:
-        return render(request, 'rooms/room_closed.html', {'room': room})
+    if room.status == "closed" and not is_owner:
+        return render(request, "rooms/room_closed.html", {"room": room})
 
     participant = None
 
@@ -57,15 +58,15 @@ def room_detail(request, public_id):
             try:
                 require_free_seat(room)
             except RoomFullError:
-                return render(request, 'rooms/room_full.html', {'room': room})
+                return _room_full(request, room)
             participant = Participant.objects.create(
                 room=room, user=request.user, display_name=request.user.username
             )
         if participant.is_removed:
-            return render(request, 'rooms/room_removed.html', {'room': room})
+            return render(request, "rooms/room_removed.html", {"room": room})
     else:
         # Handle guest
-        guest_tokens = request.session.get('guest_tokens', {})
+        guest_tokens = request.session.get("guest_tokens", {})
         room_token = guest_tokens.get(str(room.id))
 
         if room_token:
@@ -74,57 +75,65 @@ def room_detail(request, public_id):
             # El veto vive en la fila, no en la sesión: borrarla aquí sería dejar que
             # la persona expulsada se readmita vaciando las cookies del navegador.
             if participant and participant.is_removed:
-                return render(request, 'rooms/room_removed.html', {'room': room})
+                return render(request, "rooms/room_removed.html", {"room": room})
 
         if not participant:
-            if request.method == 'POST':
+            if request.method == "POST":
                 form = GuestJoinForm(request.POST)
                 if form.is_valid():
                     try:
                         require_free_seat(room)
                     except RoomFullError:
-                        return render(request, 'rooms/room_full.html', {'room': room})
+                        return _room_full(request, room)
                     participant = Participant.objects.create(
                         room=room,
-                        display_name=form.cleaned_data['display_name'],
-                        pet=form.cleaned_data.get('pet') or '',
-                        color_index=form.cleaned_data.get('color_index'),
+                        display_name=form.cleaned_data["display_name"],
+                        pet=form.cleaned_data.get("pet") or "",
+                        color_index=form.cleaned_data.get("color_index"),
                     )
                     # Save token in session
                     guest_tokens[str(room.id)] = participant.guest_token
-                    request.session['guest_tokens'] = guest_tokens
-                    return redirect('room_detail', public_id=public_id)
+                    request.session["guest_tokens"] = guest_tokens
+                    return redirect("room_detail", public_id=public_id)
             else:
                 form = GuestJoinForm()
-            return render(request, 'rooms/join_guest.html', {'room': room, 'form': form})
+            return render(request, "rooms/join_guest.html", {"room": room, "form": form})
 
-    participants = room.active_participants.order_by('joined_at', 'id')
+    participants = room.active_participants.order_by("joined_at", "id")
     deck_cards = deck_values(room.deck)
-    issues = room.issues.all().order_by('created_at')
+    issues = room.issues.all().order_by("created_at")
 
-    if is_owner and request.method == 'POST' and 'add_issue' in request.POST:
+    if is_owner and request.method == "POST" and "add_issue" in request.POST:
         issue_form = IssueForm(request.POST)
         if issue_form.is_valid():
             issue = issue_form.save(commit=False)
             issue.room = room
             issue.save()
-            return redirect('room_detail', public_id=public_id)
+            return redirect("room_detail", public_id=public_id)
     else:
         issue_form = IssueForm()
 
-    return render(request, 'rooms/room_detail.html', {
-        'room': room,
-        'is_owner': is_owner,
-        'participant': participant,
-        'participants': participants,
-        'deck_cards': deck_cards,
-        'deck_expanded': is_expanded(room.deck),
-        'issues': issues,
-        'issue_form': issue_form,
-        'throwables': THROWABLES,
-        'pets': PETS,
-        'colors': COLOR_CHOICES,
-    })
+    return render(
+        request,
+        "rooms/room_detail.html",
+        {
+            "room": room,
+            "is_owner": is_owner,
+            "participant": participant,
+            "participants": participants,
+            "deck_cards": deck_cards,
+            "deck_expanded": is_expanded(room.deck),
+            "issues": issues,
+            "issue_form": issue_form,
+            "throwables": THROWABLES,
+            "pets": PETS,
+            "colors": COLOR_CHOICES,
+        },
+    )
+
+
+def _room_full(request, room):
+    return render(request, "rooms/room_full.html", {"room": room, "capacity": MAX_PARTICIPANTS})
 
 
 @login_required
@@ -134,16 +143,21 @@ def close_room(request, public_id):
     if request.user != room.owner:
         return HttpResponseForbidden("You are not allowed to close this room.")
 
-    if request.method == 'POST':
+    # Cerrarla otra vez no hace nada: ofrecerlo haría creer que sigue abierta.
+    if room.status == "closed":
+        return redirect("dashboard")
+
+    if request.method == "POST":
         room.close_room()
         # Cerrar una sala era sólo una fila en la base: quien ya estaba dentro seguía
         # con el socket abierto y sin enterarse. El aviso va por el mismo canal que
         # todo lo demás, y el cliente recarga para que la vista decida qué ve cada uno.
         layer = get_channel_layer()
         if layer is not None:
-            async_to_sync(layer.group_send)(
-                f'room_{room.public_id}', {'type': 'room.closed'}
-            )
-        return redirect('dashboard')
+            async_to_sync(layer.group_send)(f"room_{room.public_id}", {"type": "room.closed"})
+        return redirect("dashboard")
 
-    return render(request, 'rooms/close_room_confirm.html', {'room': room})
+    connected = (
+        room.active_participants.filter(connection_count__gt=0).exclude(user=room.owner).count()
+    )
+    return render(request, "rooms/close_room_confirm.html", {"room": room, "connected": connected})

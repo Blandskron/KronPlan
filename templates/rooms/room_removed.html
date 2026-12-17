@@ -2,16 +2,19 @@
 {% comment %}
 Pantalla propia, no `room_closed.html`: la sala sigue abierta y el resto del equipo
 sigue dentro. Decirle a esta persona que «la sala cerró» sería mentirle, y lo
-descubriría en cuanto preguntase por el chat.
+descubriría en cuanto preguntase por el chat. Tampoco ofrece reintentar: el veto
+vive en el servidor y volver a cargar no cambia nada.
 {% endcomment %}
 {% block title %}Fuera de {{ room.name }} · KronPlan{% endblock %}
 {% block shell_class %}narrow-shell{% endblock %}
 {% block content %}
-<section class="decision-card">
-    <span class="decision-icon" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-shield-check"></use></svg></span>
+<section class="decision-card" aria-labelledby="decision-title">
+    <span class="decision-icon is-info" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-shield-check"></use></svg></span>
     <span class="eyebrow">Ya no estás en la mesa</span>
-    <h1>El facilitador te sacó de esta sala</h1>
+    <h1 id="decision-title">El facilitador te sacó de esta sala</h1>
     <p>La sala <strong>{{ room.name }}</strong> sigue abierta, pero este enlace ya no te deja entrar. Si crees que es un error, habla con quien la creó.</p>
-    <a href="{% url 'home' %}" class="button button-primary">Ir al inicio</a>
+    <div class="decision-actions">
+        {% include "rooms/_door_exit.html" with primary=True %}
+    </div>
 </section>
 {% endblock %}

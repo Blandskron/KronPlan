@@ -25,6 +25,24 @@ def test_route(base, head, internal, expected):
     assert policy["allowed"](base, head, internal) is expected
 
 
+@pytest.mark.parametrize(
+    "base,head,internal,expected",
+    [
+        ("develop", "feature/kp-51-limites", True, True),
+        ("develop", "fix/42-login", True, True),
+        ("develop", "fix/42-login", False, False),
+        ("develop", "main", True, False),
+        ("develop", "develop", True, False),
+        ("main", "develop", True, False),
+        ("main", "fix/42-login", True, False),
+        ("develop", "feature/no-id", True, False),
+        ("develop", "dependabot/pip/tzdata-2026.6", True, False),
+    ],
+)
+def test_cleanup_only_reaches_temporary_branches(base, head, internal, expected):
+    assert policy["cleanup_allowed"](base, head, internal) is expected
+
+
 def test_release_provenance(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 

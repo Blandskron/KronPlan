@@ -86,3 +86,12 @@ o activando una de las cuatro estaciones. La cafetera muestra una taza y los
 avatares cercanos saludan. La pausa es visual y permite votar o cambiar de carta.
 Los desplazamientos son inmediatos con movimiento reducido o efectos desactivados.
 Al revelar, el recreo desaparece y los votos se muestran en la mesa.
+
+### Límites de la sala
+
+Antes de cerrar, quien facilita ve cuántas personas siguen conectadas y qué
+ocurrirá. Al cerrar, quien está dentro recibe el aviso y quien estaba
+desconectado encuentra la sala cerrada al reconectar. Una sala llena indica su
+tope y permite volver a intentarlo. La expulsión explica que la sala sigue
+abierta y no ofrece reintentar. Cada puerta lleva a Mis salas o al inicio según
+haya sesión. [Capturas](screenshots/limits/).

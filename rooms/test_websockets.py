@@ -486,6 +486,27 @@ async def test_an_expelled_guest_cannot_open_a_new_socket():
 
 @pytest.mark.asyncio
 @pytest.mark.django_db(transaction=True)
+async def test_a_closed_room_refuses_new_sockets_except_the_facilitator():
+    """Quien estaba desconectado al cerrar no recibió `room.closed`. Al reconectar
+    tiene que encontrar la puerta, no una mesa cerrada que sigue respondiendo."""
+    owner = await sync_to_async(User.objects.create_user)(username="owner", password="pwd")
+    room = await sync_to_async(PokerRoom.objects.create)(owner=owner, name="WS room")
+    await sync_to_async(Participant.objects.create)(room=room, user=owner, display_name="Owner")
+    guest = await sync_to_async(Participant.objects.create)(room=room, display_name="Guest")
+    await sync_to_async(room.close_room)()
+
+    retry = await connect_guest(room, guest)
+    connected, code = await retry.connect()
+    assert not connected, "un invitado volvió a una sala cerrada reconectando"
+    assert code == 4403
+
+    facilitator, state = await connect_participant(room, owner)
+    assert state["room"]["status"] == "closed"
+    await facilitator.disconnect()
+
+
+@pytest.mark.asyncio
+@pytest.mark.django_db(transaction=True)
 async def test_a_guest_cannot_remove_anyone():
     owner = await sync_to_async(User.objects.create_user)(username="owner", password="pwd")
     room = await sync_to_async(PokerRoom.objects.create)(owner=owner, name="WS room")

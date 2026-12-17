@@ -52,19 +52,21 @@ class PokerConsumer(AsyncWebsocketConsumer):
 
     # Acciones sujetas a la ventana: las que tocan la base. `player.move` queda fuera
     # porque no escribe y ya tiene su propio freno.
-    THROTTLED_ACTIONS = frozenset({
-        "vote.cast",
-        "participant.set_identity",
-        "participant.remind",
-        "participant.remove",
-        "room.reveal",
-        "room.reset",
-        "room.set_playful",
-        "room.set_recess",
-        "room.set_deck",
-        "issue.activate",
-        "issue.finish",
-    })
+    THROTTLED_ACTIONS = frozenset(
+        {
+            "vote.cast",
+            "participant.set_identity",
+            "participant.remind",
+            "participant.remove",
+            "room.reveal",
+            "room.reset",
+            "room.set_playful",
+            "room.set_recess",
+            "room.set_deck",
+            "issue.activate",
+            "issue.finish",
+        }
+    )
 
     async def connect(self):
         self.public_id = self.scope["url_route"]["kwargs"]["public_id"]
@@ -484,6 +486,11 @@ class PokerConsumer(AsyncWebsocketConsumer):
         # `active_participants`, no `participants`: la fila del expulsado sigue ahí
         # a propósito, y buscarla sin filtrar le devolvería el socket al reconectar.
         user = self.live_actor()
+        is_owner = bool(user and user.is_authenticated and user.pk == room.owner_id)
+        # Una sala cerrada sólo la sigue viendo quien la facilitó, igual que en la
+        # vista. Quien estaba desconectado al cerrar no recibió `room.closed`.
+        if room.status == "closed" and not is_owner:
+            return None
         if user and user.is_authenticated:
             return room.active_participants.filter(user=user).first()
 
@@ -577,17 +584,16 @@ class PokerConsumer(AsyncWebsocketConsumer):
         room = PokerRoom.objects.get(public_id=self.public_id)
         # Antes del cambio, para saber a quién hay que avisar de que se quedó sin voto.
         had_votes = dict(
-            room.active_participants.exclude(current_vote__isnull=True)
-            .values_list("id", "current_vote")
+            room.active_participants.exclude(current_vote__isnull=True).values_list(
+                "id", "current_vote"
+            )
         )
         room = set_deck(room.id, expanded, self.live_actor())
         kept = set(deck_values(room.deck))
         return {
             "deck": list(deck_values(room.deck)),
             "expanded": is_expanded(room.deck),
-            "cleared_participant_ids": [
-                pid for pid, vote in had_votes.items() if vote not in kept
-            ],
+            "cleared_participant_ids": [pid for pid, vote in had_votes.items() if vote not in kept],
         }
 
     @database_sync_to_async

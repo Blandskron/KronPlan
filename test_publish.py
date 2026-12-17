@@ -43,7 +43,8 @@ def test_publish_is_gated_and_reuses_verified_image():
 def test_publication(tmp_path, event, ref, head, commit, failed, expected):
     bash = "bash"
     if os.name == "nt":
-        bash = str(Path(shutil.which("git")).parents[1] / "bin/bash.exe")
+        git = Path(shutil.which("git"))
+        bash = str(next(d / "bin/bash.exe" for d in git.parents if (d / "bin/bash.exe").exists()))
     package = tmp_path / "delivery"
     package.mkdir()
     (package / "commit.sha").write_text(commit)

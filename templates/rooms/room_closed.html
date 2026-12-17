@@ -2,11 +2,14 @@
 {% block title %}Sala cerrada · KronPlan{% endblock %}
 {% block shell_class %}narrow-shell{% endblock %}
 {% block content %}
-<section class="decision-card">
+<section class="decision-card" aria-labelledby="decision-title">
     <span class="decision-icon is-neutral" aria-hidden="true"><svg class="kp-icon" viewBox="0 0 24 24"><use href="#icon-check"></use></svg></span>
     <span class="eyebrow">Sesión finalizada</span>
-    <h1>Esta mesa ya cerró</h1>
-    <p>La sala <strong>{{ room.name }}</strong> fue cerrada por su facilitador.</p>
-    <a href="{% url 'home' %}" class="button button-primary">Ir al inicio</a>
+    <h1 id="decision-title">Esta mesa ya cerró</h1>
+    <p>La sala <strong>{{ room.name }}</strong> fue cerrada por su facilitador. Las estimaciones quedan con quien la creó.</p>
+    {% if room.closed_at %}<p class="decision-meta"><time datetime="{{ room.closed_at|date:'c' }}">Cerrada el {{ room.closed_at|date:"d/m/Y" }}</time></p>{% endif %}
+    <div class="decision-actions">
+        {% include "rooms/_door_exit.html" with primary=True %}
+    </div>
 </section>
 {% endblock %}
