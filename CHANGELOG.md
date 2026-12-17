@@ -10,14 +10,15 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 - Actualización de Django a 6.1.4 y controles de secretos y dependencias en CI.
 
 ### Añadido
-- Identidad oficial **KronPlan — Agile Planning & Estimation** (*Plan together. Build better.* · *Open Source · By BLANDSKRON*).
-- Activos vectoriales originales en `static/brand/` (isotipo `K` + cartas, logos dark/light, variantes monocromáticas, favicon SVG y tarjeta social Open Graph).
-- Documentación de identidad y sistema visual en `docs/BRAND_GUIDELINES.md`, `docs/DESIGN_SYSTEM.md` y `ADR-009` (`docs/DECISIONS.md`).
-- Landing page pública en `/` para visitantes no autenticados, métricas Bento Grid en el dashboard y tema de 3 estados (`dark` por defecto, `light`, `system`) con migración retrocompatible de preferencias.
+- Identidad **KronPlan by Blandskron** con firma por tema, favicon y tarjeta social.
+- Portada con ronda interactiva de ejemplo, galería de GitHub Pages y capturas actualizadas.
+- Selector de tema claro, oscuro y sistema con persistencia y compatibilidad con la clave anterior.
+- [Guía de marca y diseño](docs/KDS.md) y controles compartidos de formularios y diálogos.
 - Sprite centralizado de iconografía Lucide SVG (`templates/partials/_icons.html`) y atajos de teclado opcionales en la baraja (`0–9`, `?`, flechas).
 
 ### Cambiado
-- Capa de tokens CSS en `static/css/style.css` migrada a primitivas `--kp-*`, tipografía `Sora` / `Inter` / `JetBrains Mono` y contraste calibrado WCAG 2.2 AA.
+- Tokens de KronDesignSystem y fuentes locales Inter y JetBrains Mono.
+- Acceso y registro con formularios compartidos, control de visibilidad de contraseñas y foco en errores.
 - En móvil dentro de la sala, la barra inferior de navegación y la mano de cartas se apilan ordenadamente sin ocultarse ni taparse.
 - Corregido el solapamiento de `.auth-deck` sobre el texto en la pantalla de ingreso.
 

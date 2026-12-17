@@ -5,7 +5,7 @@ Siguiendo el principio de la Pirámide de Tests, priorizamos pruebas rápidas y 
 ## 1. Unit Tests (Mayor volumen, más rápidos)
 Enfocados en el dominio, servicios puros y reglas de negocio.
 **Objetivos:**
-- Máquina de estados: Transiciones válidas e inválidas de una `VotingRound`.
+- Máquina de estados: Transiciones válidas e inválidas de la votación en `PokerRoom`.
 - Cálculo de estadísticas: Promedio, consenso, exclusión de valores no numéricos (`?`, `☕`).
 - Permisos (Puros): Funciones que deciden si un Rol X puede ejecutar Acción Y.
 
@@ -14,19 +14,21 @@ Enfocados en el dominio, servicios puros y reglas de negocio.
 ## 2. Integration Tests
 Valida la interacción entre módulos, la base de datos y WebSockets.
 **Objetivos:**
-- ORM: Creación de salas con `public_id` único, restricciones (constraints) de votos por usuario/ronda.
+- ORM: Creación de salas con `public_id` único, identidad y voto actual de cada participante.
 - Services y Views: Respuestas HTTP a acciones, creación de identidades de invitados, mantenimiento de sesiones.
 - Django Channels: Conexión WebSocket, pertenencia a grupos (rooms), recepción y transmisión de payloads de estado correctos según la fase de la ronda.
 
-*Herramienta:* `pytest-django`, `channels_testing`.
+*Herramienta:* `pytest-django`, `channels.testing`.
 
 ## 3. End-to-End (E2E) Tests (Solo flujos críticos)
 
-Prueban la mesa en un navegador real, en `rooms/test_e2e.py`. Están **fuera de la corrida por
-defecto** y se ejecutan aparte:
+Playwright cubre [acceso y registro](../accounts/test_access.py), [navegación](../test_navigation.py),
+[portada y Pages](../test_landing.py), [mesa](../rooms/test_e2e.py), [controles](../rooms/test_controls.py),
+[marca](../test_brand.py) y [temas](../test_kds.py). La suite de navegador se ejecuta aparte.
+Consulta los [comandos de PowerShell](../README.md) o usa una terminal POSIX.
 
 ```bash
-DJANGO_ALLOW_ASYNC_UNSAFE=true pytest -m e2e
+DJANGO_ALLOW_ASYNC_UNSAFE=true python -m pytest -m e2e
 ```
 
 Requieren el navegador una sola vez: `python -m playwright install chromium`.
@@ -56,8 +58,7 @@ no quiere:
 
 ## 4. Cobertura
 
-El umbral de CI es **80 % general**, que es el objetivo declarado en `AGENTS.md`, y la suite
-supera ampliamente el 90 % con cobertura de ramas activada.
+El umbral de CI es **80 % general**, que es el objetivo declarado en `AGENTS.md`, con cobertura de ramas activada.
 
 ```bash
 pytest . --cov --cov-report=term-missing
@@ -67,15 +68,8 @@ La configuración vive en `pyproject.toml`, con cobertura de ramas activada. Que
 migraciones, los propios archivos de test, `asgi.py`, `wsgi.py` y `settings_test.py`: medir
 cobertura sobre código generado o sobre los tests mismos infla el número sin decir nada.
 
-Estado de módulos clave:
-
-| Archivo | Cobertura | |
-| --- | --- | --- |
-| `rooms/consumers.py` | **98 %** | Despacho WebSocket, errores aislados, multi-pestaña, `player.move`. |
-| `rooms/services.py` | **96 %** | Las reglas de negocio. El objetivo de dominio es 90 %. |
-| `rooms/models.py` | **94 %** | |
-| `rooms/views.py` | **84 %** | |
-| `config/settings.py` | **67 %** | Las ramas de producción se validan en CI con `check --deploy`. |
+El objetivo para dominio y servicios es al menos 90 %. Usa el informe de la ejecución
+actual para consultar las líneas sin cobertura.
 
 Para validar la capa de canales contra un Redis real (superando el bloqueo `brpop_timeout=5` s),
 `rooms/test_channel_layer.py` incluye `test_live_redis_channel_layer_survives_past_blocking_pop_timeout`
@@ -87,7 +81,7 @@ REDIS_LIVE_URL=redis://127.0.0.1:6379/0 pytest rooms/test_channel_layer.py -v
 
 ## 5. Qué corre en CI
 
-`.github/workflows/ci.yml` valida cada pull request contra `main`:
+`.github/workflows/ci.yml` valida las PR hacia `develop` y `main`:
 
 - `ruff check` sobre todo el repositorio.
 - La suite por defecto en Python 3.12 y 3.13, con el umbral de cobertura.
@@ -98,15 +92,11 @@ REDIS_LIVE_URL=redis://127.0.0.1:6379/0 pytest rooms/test_channel_layer.py -v
   ese paso, un fallo en la configuración de producción no lo ve nadie hasta el despliegue.
 - La imagen Docker se construye **y tiene que arrancar**.
 
-### Por qué la suite tarda 5 segundos y no 8 minutos
-
-Tardaba 8 min 30 s. Los tests usaban el hasher de contraseñas de producción, y cada inicio de
-sesión pagaba unos nueve segundos de PBKDF2. `config/settings_test.py` fija
-`PASSWORD_HASHERS` a MD5. No es una decisión de seguridad —nada de esa base de datos
-sobrevive a la corrida— sino lo que hace que la suite quepa en un pull request.
+La configuración de pruebas usa un hash rápido solo para datos efímeros. La configuración
+de producción se comprueba por separado. Consulta los [controles de integración](../CONTRIBUTING.md).
 
 ## 6. Test-First en Reglas Críticas
-Se implementarán pruebas antes de escribir el código funcional para las siguientes áreas:
+Escribir primero las pruebas para estas reglas críticas.
 - `cast_vote()`
 - `reveal_round()`
 - `reset_round()`

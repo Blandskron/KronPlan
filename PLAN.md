@@ -12,21 +12,10 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 | 11 | chore/kp-11-protecciones | 10 | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
 | 15 | test/kp-15-adopcion | 11,13,14 | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
 
-## Fase 2 · Distribución y temas
-
-| KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
-|---|---|---|---|---|---|
-
-## Fase 3 · Componentes y marca
-
-| KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
-|---|---|---|---|---|---|
-
 ## Fase 4 · Pantallas
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 42 | feature/kp-42-acceso | 40 | registration/login y register | Crear cuenta, validar errores y entrar | Bloqueo, restaurar formularios |
 | 43 | feature/kp-43-panel | 42 | accounts/dashboard | Lista vacía, activa e histórica navegable | Pérdida de acceso, restaurar lista |
 | 44 | feature/kp-44-crear | 43 | rooms/create_room | Crear sala y copiar enlace válido | Duplicado, recuperar formulario |
 | 45 | feature/kp-45-ingreso | 44 | rooms/join_guest | Nombre inválido y reingreso conservan identidad válida | Sesión perdida, restaurar ingreso |

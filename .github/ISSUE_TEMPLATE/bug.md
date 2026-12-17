@@ -19,8 +19,8 @@ labels: bug
 - Navegador y versión:
 - ¿Facilitador o invitado?:
 - ¿Cuánta gente había en la mesa?:
-- URL de la sala (sin el `public_id` si es una sala real):
+- Pantalla o ruta sin identificadores, parámetros ni enlaces de invitación:
 
 ## Consola y red
 
-<!-- Errores de la consola del navegador, y si es de tiempo real, los frames del WebSocket. -->
+<!-- Usa datos ficticios. Omite cookies, credenciales, tokens, votos y nombres reales. Para vulnerabilidades sigue SECURITY.md. -->
