@@ -124,10 +124,6 @@
                     <strong>Por ahora estáis tu mascota y tú</strong>
                     <span>Comparte el enlace de la sala y el resto irá tomando asiento a tu alrededor.</span>
                 </div>
-                <div class="recess-layer" id="recess-layer">
-                    <div class="recess-floor" id="recess-floor" role="application" tabindex="-1" aria-label="Recreo: usa las flechas para moverte por la sala"></div>
-                    <span class="recess-note">Recreo · la votación sigue abierta</span>
-                </div>
                 <div class="table-seats" id="participants-list" aria-live="polite">
                     {% for p in participants %}{% with ident=p.identity %}
                         <article class="table-seat {% if p.id == participant.id %}is-me{% endif %} {% if p.current_vote %}has-voted{% else %}is-thinking{% endif %} {% if room.voting_status == 'revealed' %}is-revealed{% endif %}" id="participant-{{ p.id }}" data-participant-id="{{ p.id }}" style="--seat-hue: var(--seat-hue-{{ ident.color }});">
@@ -164,6 +160,15 @@
                     {% endwith %}{% endfor %}
                 </div>
             </div>
+
+            <section class="recess-layer" id="recess-layer" aria-label="Recreo">
+                <div class="recess-floor" id="recess-floor" role="application" tabindex="0"
+                     aria-label="Mover mi avatar con las flechas" aria-describedby="recess-note"></div>
+                <div class="recess-note" id="recess-note">
+                    <strong>Recreo</strong> · Puedes seguir votando
+                    <span>Toca el suelo o usa las flechas</span>
+                </div>
+            </section>
 
             <section class="round-result" id="round-result" aria-labelledby="result-title" hidden>
                 <header class="result-heading">
@@ -243,7 +248,9 @@ const myParticipantId = {{ participant.id }};
 const isFacilitator = {{ is_owner|yesno:"true,false" }};
 const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
 const wsUrl = protocol + window.location.host + '/ws/room/' + publicId + '/';
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = motionPreference.matches;
+motionPreference.addEventListener('change', event => { reduceMotion = event.matches; });
 const STAGGER = 70;
 let ws;
 let myCurrentVote = null;
@@ -394,13 +401,7 @@ window.addEventListener('resize', () => {
     window.clearTimeout(relayoutTimer);
     relayoutTimer = window.setTimeout(() => {
         layoutSeats();
-        /* Seats moved, so the walkers' way home moved with them. */
-        if (walkers.size) {
-            seatList().forEach(seat => {
-                const walker = walkers.get(Number(seat.dataset.participantId));
-                if (walker) walker.home = seatNormalised(seat);
-            });
-        }
+        if (recessOpen) drawWalkers();
     }, 120);
 });
 
@@ -985,24 +986,13 @@ function recessBox() {
     return document.getElementById('recess-layer').getBoundingClientRect();
 }
 
-function seatNormalised(seat) {
-    const stage = recessBox();
-    const box = seat.getBoundingClientRect();
-    if (!stage.width || !stage.height) return {x: 0.5, y: 0.5};
-    return {
-        x: Math.min(0.95, Math.max(0.05, (box.left - stage.left + box.width / 2) / stage.width)),
-        y: Math.min(0.9, Math.max(0.1, (box.top - stage.top + box.height / 2) / stage.height))
-    };
-}
-
 function buildRecess() {
     const layer = document.getElementById('recess-layer');
-    layer.querySelectorAll('.recess-spot, .recess-walker').forEach(node => node.remove());
-    walkers.clear();
-
     RECESS_SPOTS.forEach(spot => {
-        const node = document.createElement('div');
+        const node = document.createElement('button');
+        node.type = 'button';
         node.className = 'recess-spot';
+        node.addEventListener('click', () => moveMeTo(spot.x, spot.y));
         node.dataset.spot = spot.slug;
         node.style.left = (spot.x * 100) + '%';
         node.style.top = (spot.y * 100) + '%';
@@ -1011,9 +1001,25 @@ function buildRecess() {
         layer.append(node);
     });
 
-    seatList().forEach(seat => {
+    syncWalkers();
+}
+
+function syncWalkers() {
+    if (!recessOpen) return;
+    const layer = document.getElementById('recess-layer');
+    const seats = seatList().filter(seat => !seat.classList.contains('is-offline'));
+    walkers.forEach((walker, id) => {
+        if (!seats.some(seat => Number(seat.dataset.participantId) === id)) {
+            walker.node.remove();
+            walkers.delete(id);
+        }
+    });
+    seats.forEach((seat, index) => {
         const id = Number(seat.dataset.participantId);
-        const home = seatNormalised(seat);
+        const previous = walkers.get(id);
+        const angle = index * Math.PI * 2 / seats.length;
+        const x = previous?.x ?? 0.5 + Math.cos(angle) * 0.23;
+        const y = previous?.y ?? 0.56 + Math.sin(angle) * 0.21;
         const node = document.createElement('div');
         const isMe = id === myParticipantId;
         node.className = 'recess-walker' + (isMe ? ' is-me' : '');
@@ -1029,12 +1035,17 @@ function buildRecess() {
         wave.textContent = '¡Hola!';
         body.append(svgSymbol('0 0 30 22', faceHref), mug, wave);
         const label = document.createElement('b');
-        label.textContent = seat.querySelector('.seat-name bdi').textContent;
+        const name = seat.querySelector('.seat-name bdi').textContent;
+        label.textContent = isMe ? 'Tú' : name;
+        label.dir = 'auto';
+        node.title = name;
         node.append(body, label);
+        previous?.node.remove();
         layer.append(node);
-        walkers.set(id, {node: node, home: home, x: home.x, y: home.y, tx: home.x, ty: home.y, isMe: isMe});
+        walkers.set(id, {x, y, tx: x, ty: y, ...previous, node});
     });
     drawWalkers();
+    updateProximity();
 }
 
 /* Transform, not left/top: moving eight walkers with layout properties triggers a
@@ -1043,57 +1054,65 @@ function drawWalkers() {
     const box = recessBox();
     if (!box.width || !box.height) return;
     walkers.forEach(walker => {
-        walker.node.style.transform =
-            'translate(' + (walker.x * box.width) + 'px, ' + (walker.y * box.height) + 'px)';
+        const left = Math.max(40, Math.min(box.width - 40, walker.x * box.width));
+        const top = Math.max(32, Math.min(box.height - 46, walker.y * box.height));
+        walker.node.style.transform = 'translate(' + left + 'px, ' + top + 'px)';
     });
 }
 
 /* One shared loop for everyone: my own walker follows where I clicked, everyone
    else follows the last position their client relayed. */
 function stepRecess() {
+    walkerFrame = null;
     let moving = false;
     walkers.forEach(walker => {
         const dx = walker.tx - walker.x;
         const dy = walker.ty - walker.y;
         const distance = Math.hypot(dx, dy);
-        const isWalking = distance > 0.004;
+        const isWalking = !reduceMotion && effectsOn && distance > 0.004;
         if (isWalking) {
             const speed = Math.min(0.014, distance);
             walker.x += (dx / distance) * speed;
             walker.y += (dy / distance) * speed;
             moving = true;
+        } else {
+            walker.x = walker.tx;
+            walker.y = walker.ty;
         }
         walker.node.classList.toggle('is-walking', isWalking && !reduceMotion);
     });
     drawWalkers();
     updateProximity();
-    if (recessOpen || moving) {
-        walkerFrame = requestAnimationFrame(stepRecess);
-    } else {
-        walkerFrame = null;
-        closeRecessLayer();
-    }
+    if (moving) walkerFrame = requestAnimationFrame(stepRecess);
+}
+
+function startMovement() {
+    if (!walkerFrame) stepRecess();
 }
 
 function updateProximity() {
     const me = walkers.get(myParticipantId);
     if (!me) return;
-    let nearCoffee = false;
+    const coffee = RECESS_SPOTS.find(spot => spot.coffee);
+    walkers.forEach(walker => {
+        walker.node.classList.toggle('has-coffee', Math.hypot(walker.x - coffee.x, walker.y - coffee.y) < 0.09);
+    });
+    const nearCoffee = me.node.classList.contains('has-coffee');
     RECESS_SPOTS.forEach(spot => {
         const node = document.querySelector('.recess-spot[data-spot="' + spot.slug + '"]');
         if (!node) return;
         const near = Math.hypot(me.x - spot.x, me.y - spot.y) < 0.09;
         node.classList.toggle('is-near', near);
-        if (near && spot.coffee) nearCoffee = true;
+        node.setAttribute('aria-pressed', String(near));
     });
-    me.node.classList.toggle('has-coffee', nearCoffee);
+
 
     /* Standing at the coffee machine is a social signal, written as text like every
        other state. The server never treats it as one: you are still in the round. */
     const state = document.getElementById('state-status-' + myParticipantId);
     if (state) {
         if (nearCoffee && state.textContent !== 'En pausa') {
-            state.dataset.beforeRecess = state.dataset.beforeRecess || state.textContent;
+            state.dataset.beforeRecess = state.textContent;
             state.textContent = 'En pausa';
         } else if (!nearCoffee && state.dataset.beforeRecess) {
             state.textContent = state.dataset.beforeRecess;
@@ -1112,39 +1131,35 @@ function moveMeTo(x, y) {
     if (!me || !recessOpen) return;
     me.tx = Math.min(0.96, Math.max(0.04, x));
     me.ty = Math.min(0.92, Math.max(0.08, y));
-    /* Eight a second is plenty for a walking avatar, and the server drops anything
-       faster rather than queueing it. */
-    const now = Date.now();
-    if (now - lastMoveSent >= 125) {
-        lastMoveSent = now;
+    startMovement();
+    // Keep the last key repeat in sync even when the server rate limit applies.
+    clearTimeout(moveTimer);
+    const publish = () => {
+        lastMoveSent = Date.now();
         send('player.move', {x: Number(me.tx.toFixed(4)), y: Number(me.ty.toFixed(4))});
-    }
+    };
+    const delay = 125 - (Date.now() - lastMoveSent);
+    if (delay > 0) moveTimer = setTimeout(publish, delay);
+    else publish();
 }
 
+let moveTimer;
 function openRecess() {
-    const stage = document.getElementById('table-stage');
-    stage.classList.add('is-recess');
-    buildRecess();
-    if (!walkerFrame) walkerFrame = requestAnimationFrame(stepRecess);
+    document.getElementById('table-stage').classList.add('is-recess');
+    if (document.querySelector('.recess-spot')) syncWalkers();
+    else buildRecess();
 }
 
-/* Everyone walks home first; the layer only disappears once they have arrived, so
-   the reveal choreography starts from a table that is actually seated. */
 function closeRecess() {
-    if (!document.getElementById('table-stage').classList.contains('is-recess')) return;
-    walkers.forEach(walker => { walker.tx = walker.home.x; walker.ty = walker.home.y; });
+    clearTimeout(moveTimer);
+    if (document.getElementById('recess-layer').contains(document.activeElement)) {
+        (document.getElementById('recess-switch') || document.querySelector('#deck button:enabled'))?.focus();
+    }
     const state = document.getElementById('state-status-' + myParticipantId);
-    if (state && state.dataset.beforeRecess) {
-        state.textContent = state.dataset.beforeRecess;
+    if (state?.dataset.beforeRecess) {
+        if (state.textContent === 'En pausa') state.textContent = state.dataset.beforeRecess;
         delete state.dataset.beforeRecess;
     }
-    if (reduceMotion || !walkerFrame) { closeRecessLayer(); return; }
-    /* The walk home is driven by the frame clock, so it also gets a deadline: a
-       throttled tab must not be left with the recess layer over the table. */
-    window.setTimeout(closeRecessLayer, 1400);
-}
-
-function closeRecessLayer() {
     const stage = document.getElementById('table-stage');
     stage.classList.remove('is-recess');
     const layer = document.getElementById('recess-layer');
@@ -1266,9 +1281,10 @@ function connect() {
             setResults(data.payload.results, data.payload.participants);
             updateControls(data.payload.active_issue);
             syncThrowTargets();
-            if (recessOpen !== recessWas || (recessOpen && !walkers.size)) applyRecess(recessOpen);
+            if (recessOpen || recessWas) applyRecess(recessOpen);
         } else if (data.type === 'participant.joined') {
             renderParticipant(data.participant);
+            syncWalkers();
             syncThrowTargets();
         } else if (data.type === 'participant.left') {
             const seat = document.getElementById('participant-' + data.participant_id);
@@ -1276,6 +1292,7 @@ function connect() {
                 seat.classList.add('is-offline');
                 seat.classList.remove('is-thinking');
                 seat.querySelector('.seat-state').textContent = 'Ausente';
+                syncWalkers();
                 const reminder = seat.querySelector('.seat-reminder');
                 if (reminder) reminder.hidden = true;
                 syncThrowTargets();
@@ -1314,11 +1331,13 @@ function connect() {
             });
         } else if (data.type === 'participant.updated') {
             renderParticipant(data.participant);
+            syncWalkers();
         } else if (data.type === 'player.moved') {
             const walker = walkers.get(data.participant_id);
             if (walker && data.participant_id !== myParticipantId) {
                 walker.tx = data.x;
                 walker.ty = data.y;
+                startMovement();
             }
         } else if (data.type === 'room.recess_changed') {
             applyRecess(data.recess_open);
@@ -1330,6 +1349,7 @@ function connect() {
             if (switcher) switcher.setAttribute('aria-pressed', String(allowPlayful));
             syncThrowTargets();
         } else if (data.type === 'room.revealed') {
+            applyRecess(false);
             playReveal(data.participants, data.results);
         } else if (data.type === 'room.resetted') {
             votingStatus = 'voting';
@@ -1459,7 +1479,7 @@ document.addEventListener('keydown', event => {
     if (document.querySelector('dialog[open]')) return;
     const target = event.target;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-    if (votingStatus === 'revealed' || recessOpen) return;
+    if (votingStatus === 'revealed') return;
     if (!['0', '1', '2', '3', '5', '8', '?'].includes(event.key)) return;
     const card = document.querySelector('#deck .poker-card[data-card="' + event.key + '"]:not(:disabled)');
     if (card) castVote(card.dataset.card, card);

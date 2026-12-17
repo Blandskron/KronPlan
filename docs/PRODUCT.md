@@ -77,3 +77,12 @@ aplicación. Ver la [guía visual](ROOM_VISUAL_DESIGN.md) para el detalle de la 
   hasta 700 px para dejar espacio a la baraja.
 - En la sala, la baraja se ancla encima de la barra de pestañas inferior, reservando la suma de ambas alturas para votar con un solo toque sin perder la navegación.
 - `100dvh` en lugar de `100vh`, y `env(safe-area-inset-*)` en todo lo anclado.
+
+### Recreo durante la votación
+
+Quien facilita abre o cierra el recreo para toda la sala. Cada persona puede
+mover su avatar tocando el suelo, usando las flechas con el suelo enfocado
+o activando una de las cuatro estaciones. La cafetera muestra una taza y los
+avatares cercanos saludan. La pausa es visual y permite votar o cambiar de carta.
+Los desplazamientos son inmediatos con movimiento reducido o efectos desactivados.
+Al revelar, el recreo desaparece y los votos se muestran en la mesa.
