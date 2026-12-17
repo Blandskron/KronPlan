@@ -29,7 +29,7 @@ La [página de demostración](https://blandskron.github.io/KronPlan/) utiliza ca
 | --- | --- | --- |
 | ![Formulario móvil en claro](docs/screenshots/current/crear-light-390.png) | ![Votación móvil en oscuro](docs/screenshots/current/votacion-dark-390.png) | ![Resultados móviles en claro](docs/screenshots/current/resultados-light-390.png) |
 
-[Acceso](docs/screenshots/current/acceso-dark-1440.png) · [Registro](docs/screenshots/current/registro-light-390.png) · [Ver las ocho pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/). Las capturas usan datos de ejemplo. La mesa muestra cuatro sesiones conectadas por WebSocket. En acceso y registro puedes mostrar las contraseñas mientras escribes o usar el gestor de contraseñas del navegador.
+[Acceso](docs/screenshots/current/acceso-dark-1440.png) · [Registro](docs/screenshots/current/registro-light-390.png) · [Ver las ocho pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/), además de los [límites de la sala](docs/screenshots/limits/) y las [páginas de error](docs/screenshots/errors/). Las capturas usan datos de ejemplo. La mesa muestra cuatro sesiones conectadas por WebSocket. En acceso y registro puedes mostrar las contraseñas mientras escribes o usar el gestor de contraseñas del navegador.
 
 ## Instalar KronPlan
 

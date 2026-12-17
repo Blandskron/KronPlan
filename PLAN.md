@@ -15,9 +15,7 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 52 | feature/kp-52-errores | — | 404.html y 500.html | Simular errores sin DEBUG, conservar códigos y navegación | Fallo recursivo, restaurar HTML |
-| 53 | docs/kp-53-showcase | 52 | Revalidar index.html, README, guías y capturas tras renovar las pantallas | Pages con rutas relativas, ambos temas y capturas vigentes | Desfase, recuperar showcase |
-| 54 | docs/kp-54-video | 53 | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |
+| 54 | docs/kp-54-video | — | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |
 
 ## Fase 5 · QA y promoción
 
