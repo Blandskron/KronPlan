@@ -4,23 +4,17 @@ Bienvenido a **KronPlan**. Este repositorio sigue una filosofía *Agents-first* 
 
 ## 1. Reglas de Arranque
 
-Antes de modificar cualquier código en una nueva sesión, DEBES leer los siguientes archivos en este orden:
-1. `AGENTS.md` (Este archivo)
-2. `PLAN.md` (Contiene exclusivamente el trabajo pendiente)
-3. `docs/ARCHITECTURE.md` (Contexto arquitectónico)
-4. `docs/PRODUCT.md` (Reglas de producto y diseño)
+Antes de editar, lee en orden este contrato, [arquitectura](docs/ARCHITECTURE.md)
+y [producto](docs/PRODUCT.md). Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y las
+guías del evento antes de operar con Git. Limita la lectura al alcance solicitado.
 
-NO leas todo el repositorio de forma indiscriminada.
-NO intentes construir toda la aplicación de una sola vez. Trabaja UNA FASE A LA VEZ.
+## 2. Flujo de trabajo
 
-## 2. Flujo de Trabajo
-
-En cada iteración:
-1. Identifica la siguiente tarea pendiente en `PLAN.md`.
-2. Implementa una unidad coherente de trabajo (código, tests, documentación).
-3. Verifica tu trabajo (ejecuta tests y linting).
-4. Cuando una tarea esté completamente terminada y validada, **ELIMÍNALA** de `PLAN.md`. NO la marques con `[x]`, bórrala.
-5. Detente y reporta al usuario con un resumen breve de la iteración.
+1. Identifica el objetivo, las dependencias y los criterios de aceptación en la solicitud o el issue.
+2. Implementa una unidad verificable con sus pruebas y documentación de uso.
+3. Ejecuta los controles de la sección 6 y revisa el diff.
+4. Registra la evidencia en la PR. Informa de resultados y bloqueos al usuario.
+   Mantén el seguimiento en GitHub y evita duplicar tareas o historiales en el repositorio.
 
 ## 3. Reglas Arquitectónicas y de Desarrollo
 
@@ -38,7 +32,6 @@ En cada iteración:
 ## 5. Qué NO hacer
 
 - NO crees archivos históricos de logs o progresos (`conversations.md`, `history.md`, etc.). Git es el historial.
-- NO dejes tareas marcadas como terminadas en `PLAN.md`.
 - NO optimices para demostrar complejidad técnica.
 - NO agregues dependencias sin justificación.
 
@@ -64,7 +57,7 @@ El flujo de ramas, commits y publicación de versiones está en `CONTRIBUTING.md
 
 ## 7. Cuándo detenerse
 
-Al finalizar una unidad lógica y verificable, o al finalizar la fase actual. Nunca avances por cinco o diez fases de forma automática.
+Detente al completar el alcance solicitado o si falta una autorización imprescindible.
 
 ## 8. Integración de cambios
 

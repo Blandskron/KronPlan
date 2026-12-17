@@ -1,8 +1,8 @@
 # Auditoría de adopción de GitFlow
 
 BLK-ENG-001 v1.0, anexo A.1, perfil B y ADR-010. Responsable de auditoría y remediación
-en KronPlan: Blandskron. Mantener el informe fechado en la PR, las acciones pendientes
-en [PLAN](../../PLAN.md) y los procedimientos en [AGENTS](../../AGENTS.md).
+en KronPlan: Blandskron. Mantener el informe fechado y las acciones de seguimiento
+en la PR y los procedimientos en [AGENTS](../../AGENTS.md).
 
 ## Reproducir sin modificar el remoto
 

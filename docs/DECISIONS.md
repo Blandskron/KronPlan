@@ -306,42 +306,20 @@ que el ADR anterior evitó para no tocar una geometría verificada al píxel.
 
 Solicitada por el propietario el 15-12-2026. Responsable de sincronización y control de excepciones: Blandskron, mantenedor del repositorio. Revisar el 15-03-2027 o antes si cambia el modelo de entrega.
 
-BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING. KP-10 debe alinear los textos y automatizaciones.
+BLK-ENG-001 v1.0 (propuesta del 26-11-2026, pp. 4–8 y anexo A.1) prevé main como única permanente. KronPlan añade develop para integrar por etapas la renovación antes de promoverla. Esta decisión sustituye la ruta anterior de CONTRIBUTING.
 
 1. main sigue siendo la base de entrega. Inicializar develop una sola vez desde origin/main validada. Verificar árbol limpio, fetch y divergencia antes de crear tipo/kp-id-slug desde origin/develop. Nunca reinicializar permanentes.
 2. PR temporal → develop por squash convencional con coautoría conservada. Adoptar perfil B por la revisión humana ya exigida. Requerir al menos una aprobación independiente vigente, conversaciones resueltas y CI verde sobre la versión integrable. Sin evidencia, mantener borrador. No sustituir revisión humana por IA.
 3. PR develop → main mediante merge commit para conservar la ascendencia de cada lote y evitar repetir cambios tras un squash. Permitir esta excepción de topología en las reglas de historial. Tras promover, verificar que la punta promovida sea ancestro de main. Para sincronizar, PR main → develop con merge commit si hay cambios exclusivos o se necesita incorporar el merge de promoción. No encadenar sincronizaciones por commits de unión vacíos. Resolver conflictos en rama temporal con revisión nueva.
 4. Sin push directo de cambios, force push ni eliminación de permanentes. Proteger ambas antes de automatizar limpieza. Release solo con autorización separada, tag anotado de SHA validado de main, versión, changelog, CI y rollback probado. Ante fallo detener promoción y revertir por PR.
 
-Situación inicial: GitHub admite squash y merge commit, main sin protección y borrado automático desactivado. CI solo cubre push y PR a main. Release valida tag, versión, notas y CI pero falta demostrar pertenencia a main. El anexo aún carece de sus doce skills, rutas, manifest y pruebas de adopción. Mantener bloqueada la integración hasta verificar controles aplicables.
+## ADR-011 — Limpieza automática de ramas temporales
 
-## ADR-011 — Limpieza automática de ramas temporales antes de las protecciones
+**Estado** Aceptado el 17-12-2026. Las [protecciones](engineering/PROTECTIONS.md)
+de ambas ramas permanentes están activas.
 
-**Estado:** Aceptado por el propietario el 17-12-2026.
-Precisa el punto 4 de ADR-010. Revisar al activar KP-11.
-
-**Contexto:** ADR-010 pide proteger main y develop «antes de automatizar limpieza».
-KP-51 añadió `cleanup.yml` y KP-11, que activa las protecciones, sigue bloqueada por
-falta de un revisor humano independiente con escritura. Las dos cosas no pueden
-quedar en vigor a la vez sin una precisión.
-
-**Decisión:** Leer el requisito de ADR-010 como referido a automatizaciones que puedan
-alcanzar ramas permanentes, y admitir antes de KP-11 la limpieza de temporales
-integradas en develop, porque su alcance está acotado en código y probado:
-
-- Solo corre tras un merge en develop, con el código de la rama base y no el de la PR.
-- [flow.py](../.github/scripts/flow.py) rechaza main, develop, forks y cualquier base
-  distinta de develop.
-- [delete-branch.sh](../.github/scripts/delete-branch.sh) solo borra si la rama sigue en el
-  SHA integrado y ninguna PR abierta la usa como base. En otro caso avisa y la conserva.
-- `test_flow.py` y `test_cleanup.py` cubren cada caso de aceptación y de rechazo.
-
-**Consecuencias:**
-
-- Una rama borrada se recupera desde el SHA de su PR, que GitHub conserva.
-- No sustituye a las protecciones. Borrar main o develop sigue prohibido y KP-11 debe
-  bloquearlo también en GitHub.
-- Cualquier automatización futura que pueda tocar una permanente sigue esperando a KP-11.
-
-**Alternativa descartada:** desactivar `cleanup.yml` hasta completar KP-11 y limpiar
-las temporales a mano con la skill hygiene.
+Tras integrar una PR interna en develop, [cleanup.yml](../.github/workflows/cleanup.yml)
+usa el código de la base. [flow.py](../.github/scripts/flow.py) excluye main, develop
+y forks. [delete-branch.sh](../.github/scripts/delete-branch.sh) conserva la rama si
+su punta cambió o si otra PR abierta depende de ella. La referencia se puede recuperar
+desde el SHA registrado en la PR. Las pruebas de flujo y limpieza cubren estas condiciones.

@@ -25,11 +25,10 @@ No uses producción para pruebas destructivas ni afirmes descubrimiento o cumpli
 
 ## Resultado y cierre
 
-Confirma para cada cierre PR integrada, CI, documentación, versión, higiene o excepción vigente, main saludable y release y rollback aplicables. Conserva pendientes en PLAN y evidencia en PR.
+Confirma para cada cierre PR integrada, CI, documentación, versión, higiene o excepción vigente, main saludable y release y rollback aplicables. Documenta la evidencia y los bloqueos en la PR.
 
 ## Referencias locales
 
-- [PLAN.md](../../../PLAN.md)
 - [AGENTS.md](../../../AGENTS.md)
 - [docs/engineering/PROTECTIONS.md](../../../docs/engineering/PROTECTIONS.md)
 - [.github/workflows/ci.yml](../../../.github/workflows/ci.yml)
