@@ -96,6 +96,28 @@ python -m pytest . --cov --cov-report=term-missing
   `bash .github/scripts/verify-image.sh ruta-del-paquete` antes del despliegue autorizado.
   El script carga la imagen en el Docker local bajo kronplan:ci. Usar un entorno aislado.
 
+## Publicar la imagen de main
+
+Un push a `main`, incluida la fusión de una PR, publica en
+[Docker Hub](https://hub.docker.com/r/blandskron/kronplan) cuando pasa CI.
+Las PR abiertas, `develop`, los forks y los tags no ejecutan este trabajo.
+
+El job `publish` descarga el artefacto por el ID emitido por `docker`, incluso si solo
+se reintenta la publicación. Comprueba sumas, commit e ID de imagen antes de autenticarse.
+La imagen probada se publica como `blandskron/kronplan:sha-<12 primeros caracteres>`.
+Antes de mover `latest`, comprueba la punta de `main` para que un reintento anterior
+no sustituya una versión nueva. Si caducó el artefacto, repetir la ejecución completa.
+
+La cuenta `blandskron` necesita lectura y escritura sobre el repositorio de imágenes.
+Configurar o rotar el secreto de Actions con la entrada oculta de
+`gh secret set DOCKERHUB_TOKEN --repo Blandskron/KronPlan`. Revocar la credencial
+anterior tras comprobar la nueva. Nunca poner el token en el código ni en los logs.
+
+Comprobar el job **Publicar en Docker Hub** por separado del control **CI**.
+Verificar en el registro que el digest de `latest` coincide con el de la etiqueta
+del commit vigente. Para recuperar una versión, usar el digest previamente validado.
+Publicar en el registro no actualiza automáticamente el servidor de la aplicación.
+
 ## Reglas que no se negocian
 
 Estas no están abiertas a discusión dentro de un pull request. Si crees que una debería

@@ -112,7 +112,7 @@ panel de administración: una persona con controles y el resto esperando.
 
 ## ADR-006 — Capa de tokens semánticos y carcasa de aplicación en móvil
 
-**Estado:** Aceptado (evolucionado hacia el sistema KronPlan en ADR-009)
+**Estado:** Aceptado. La evolución se documenta en ADR-009 y en la [guía de diseño](KDS.md). Las fuentes se sirven ahora desde el propio proyecto.
 
 **Decisión:** Desacoplar los componentes visuales mediante una capa de tokens semánticos
 (`--surface`, `--accent`, `--felt`, `--radius-*`…) y hacer que por debajo de 821px la interfaz
@@ -276,7 +276,7 @@ que el ADR anterior evitó para no tocar una geometría verificada al píxel.
 
 ## ADR-009 — Evolución a KronPlan (ecosistema BLANDSKRON) e incorporación de skills de diseño
 
-**Estado:** Aceptado
+**Estado:** Aceptado en su contexto original. La paleta y la tipografía de esta decisión fueron sustituidas por el [contrato de diseño vigente](KDS.md).
 
 **Contexto:** Planning Pocket pasa a denominarse oficialmente **KronPlan — Agile Planning & Estimation** (*Plan together. Build better.* · *Open Source · By BLANDSKRON*), integrándose en el ecosistema open source de BLANDSKRON (`blandskron.cl` / `Blandskron/blandskronSPA`). La paleta heredada previa (rosa `#ed117b` sobre azul `#202b70`, tipografía Manrope + Inter) no reflejaba la identidad propia del ecosistema KRON ni de BLANDSKRON (violeta/índigo/cian sobre obsidiana, con `JetBrains Mono` como sello técnico).
 

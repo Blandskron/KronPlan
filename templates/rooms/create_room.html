@@ -2,21 +2,28 @@
 {% block title %}Nueva sala · KronPlan{% endblock %}
 {% block shell_class %}narrow-shell{% endblock %}
 {% block content %}
-<section class="form-card">
-    <div class="form-card-visual" aria-hidden="true"><div class="floating-card card-one">3</div><div class="floating-card card-two">5</div><div class="floating-card card-three">8</div></div>
-    <div class="form-card-content">
-        <a class="back-link" href="{% url 'dashboard' %}">
-            <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
-            Volver a mis salas
-        </a>
-        <span class="eyebrow">Prepara la mesa</span>
-        <h1>Nueva sala</h1>
-        <p class="form-intro">Ponle un nombre reconocible. Podrás compartir el enlace con todo el equipo al entrar.</p>
+<section class="create-room" aria-labelledby="create-title">
+    <a class="back-link" href="{% url 'dashboard' %}">
+        <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+        Mis salas
+    </a>
+    <div class="create-panel">
+        <div class="create-heading">
+            <h1 id="create-title">Nueva sala</h1>
+            <span class="create-deck" aria-hidden="true"><b>3</b><b>5</b><b>8</b></span>
+        </div>
         <form method="post" class="stack-form">
             {% csrf_token %}
             {% include "partials/_fields.html" with form=form only %}
             {% include "partials/_button.html" with label="Crear sala y entrar" variant="primary" block_width=True only %}
         </form>
+        <div class="create-invite">
+            <svg class="kp-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-share"></use></svg>
+            <p>En la sala, pulsa <strong>Compartir</strong> para copiar el enlace. Tu equipo puede entrar sin cuenta.</p>
+        </div>
     </div>
 </section>
+<script nonce="{{ csp_nonce }}">
+    document.querySelector('.create-panel [aria-invalid="true"]')?.focus();
+</script>
 {% endblock %}

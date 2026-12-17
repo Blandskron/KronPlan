@@ -80,7 +80,7 @@ además como texto.
 
 ## Cartas de participante
 
-- El reverso violeta/índigo con monograma K de KronPlan indica que la persona ya votó, sin revelar su valor. Al aparecer, la
+- El reverso oscuro con monograma K de KronPlan indica que la persona ya votó, sin revelar su valor. Al aparecer, la
   carta se apoya sobre la mesa con una animación breve.
 - Una carta clara con la etiqueta `Pensando` indica que está conectada y aún no vota; los puntos
   suspensivos laten con suavidad.

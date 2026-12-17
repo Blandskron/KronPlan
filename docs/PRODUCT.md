@@ -1,8 +1,7 @@
 # KronPlan — Producto y UX
 
 ## 1. Visión del Producto
-Alternativa gratuita, moderna, profesional, rápida y sencilla de usar a Planning Poker Online.
-Flujo central: Crear sala → compartir enlace → escribir nombre → votar.
+KronPlan permite estimar historias en equipo. El facilitador comparte un enlace, cada persona vota en privado y el grupo compara las cartas al revelarlas.
 
 ## 2. Personas
 
@@ -18,28 +17,22 @@ Flujo central: Crear sala → compartir enlace → escribir nombre → votar.
 
 ## 3. Flujos Principales
 
-### Flujo: Crear Sala (Facilitador)
-1. Usuario abre la Landing Page.
-2. Inicia sesión (o crea cuenta si no tiene).
-3. Accede al Dashboard (lista de salas pasadas/activas).
-4. Hace click en "Nueva Planning Poker".
-5. Entra a la nueva sala (ej: `/p/7Xs92Klm`).
-6. Copia el enlace y lo comparte con su equipo.
+### Crear una sala
 
-### Flujo: Entrar como Invitado (Participante)
-1. Abre el enlace compartido.
-2. Ve una pantalla de "Ingreso de nombre" (ej. placeholder: "Tu nombre...").
-3. Escribe su nombre y presiona "Entrar".
-4. Accede a la sala como participante activo.
+1. En la portada, pulsa **Crear cuenta gratis** o **Ingresar**. Con sesión iniciada, la portada abre **Mis salas**.
+2. Para registrarte, elige un nombre de usuario, escribe la contraseña dos veces y pulsa **Crear cuenta**. La sesión se inicia automáticamente. El acceso admite gestores de contraseñas y pegado.
+3. En **Mis salas**, pulsa **Nueva sala**, escribe el nombre y elige **Crear sala y entrar**.
+4. Pulsa **Compartir** y envía el enlace al equipo por un canal privado. Si el navegador bloquea el portapapeles, copia el enlace seleccionado en el diálogo.
 
-### Flujo: Votación
-1. El facilitador lee/añade la historia a estimar.
-2. Cada participante selecciona una carta de la baraja (ej. 1, 2, 3, 5, 8...).
-3. Mientras se vota, todos ven quiénes han votado (estado: ✅), pero NO el valor.
-4. Cuando el equipo termina de votar, el facilitador presiona "Reveal".
-5. Todos ven instantáneamente los votos, el promedio (si aplica), y si hay consenso.
-6. Discuten si es necesario.
-7. Facilitador presiona "Siguiente ronda" o "Reiniciar" para continuar.
+### Entrar por invitación
+
+Abre el enlace, escribe un nombre y pulsa **Tomar asiento**. Elegir mascota y color es opcional. No necesitas registrarte.
+
+### Votar
+
+1. La persona que facilita puede activar una historia o empezar una estimación libre.
+2. Cada participante elige una carta y puede cambiarla antes de la revelación. Solo se ve quién votó.
+3. Pulsa **Revelar votos** para comparar los valores. Discute las diferencias y usa **Nueva ronda** para repetir la votación.
 
 ## 4. Arquitectura de Información e Interfaz (Sala)
 
@@ -48,11 +41,11 @@ Flujo central: Crear sala → compartir enlace → escribir nombre → votar.
 - **Sidebar (o panel superior/izquierdo)**: Lista de Issues/Tareas.
 - **Centro (Mesa)**: Área principal con la historia actual, estado ("Votando...", "Resultados"), y avatares/nombres de participantes con sus estados de voto (pensando / votó / [Valor]).
 - **Bottom (Baraja)**: Cartas grandes y accesibles. Por defecto ocho —`0, 1, 2, 3, 5, 8, 13, ?`—; el facilitador las amplía a `0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ?, ☕` con el interruptor «Baraja larga». Trece cartas en un teléfono se recorren de lado.
-- **Controles de Facilitador**: Botones flotantes o en bloque central: "Reveal", "Reiniciar", "Siguiente".
+- **Controles de Facilitador**: **Revelar votos** y **Nueva ronda**.
 
-## 5. Design System
+## 5. Sistema de diseño
 
-La [matriz oficial](KDS.md) y el [puente de roles](DESIGN_SYSTEM.md) definen la interfaz Django.
+Los [tokens y roles de producto](KDS.md) definen la interfaz Django.
 La raíz `.kron` con `data-brand="kronplan"` recibe los tokens locales `--kron-*`.
 La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surface` y `--accent`.
 
@@ -60,7 +53,7 @@ La hoja de la aplicación los traduce a roles de producto como `--bg`, `--surfac
 - **Tipografía:** Inter local para títulos y cuerpo, JetBrains Mono local para cartas, códigos y cifras, con respaldo del sistema.
 - **Escala, forma y movimiento:** base espacial de 4 px, radios de `8/12/16/24/999 px`, iconografía Lucide SVG (`templates/partials/_icons.html`), microinteracciones de 150–250 ms y respeto estricto de `prefers-reduced-motion`.
 
-### La regla que más fácil se rompe
+### Contraste de superficies fijas
 
 **Una superficie que no cambia con el tema no puede llevar texto de un token que sí cambia.**
 
@@ -69,7 +62,7 @@ Hay tres de esas superficies: la **cara de la carta** (`--card-face`, clara siem
 ### Carcasa móvil
 
 Por debajo de 821px la interfaz deja de comportarse como una página y pasa a comportarse como una
-aplicación. Ver `docs/ROOM_VISUAL_DESIGN.md` para el detalle de la sala; en resumen:
+aplicación. Ver la [guía visual](ROOM_VISUAL_DESIGN.md) para el detalle de la sala; en resumen:
 
 - Barra superior fija y compacta con la identidad y el tema, respetando `env(safe-area-inset-top)`.
 - La cabecera y las pestañas comparten destinos. Hasta 820 px se usa la barra inferior.

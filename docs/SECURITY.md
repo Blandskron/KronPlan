@@ -1,18 +1,24 @@
 # Seguridad en KronPlan
 
-Dado el enfoque colaborativo de la herramienta, se han identificado las siguientes consideraciones de seguridad.
+Para comunicar una vulnerabilidad sigue la [política de divulgación](../SECURITY.md).
+Esta guía describe los controles de la aplicación.
 
-## 1. Autorización (IDOR y Permisos)
-- **Riesgo:** Un participante regular o invitado podría intentar ejecutar acciones reservadas para el Facilitador (ej. iniciar votación, revelar, expulsar participante).
-- **Mitigación:** Toda acción crítica será interceptada y validada en el backend (Service Layer/Channels). Ocultar botones en la UI es secundario; la validación real exige verificar que el `User` o `Participant` autenticado es el propietario (owner) de la `PokerRoom`.
+## 1. Autorización
 
-## 2. Privacidad de los Votos
-- **Riesgo:** Durante el estado `VOTING`, clientes no autorizados podrían inspeccionar el tráfico de red o la consola y descubrir qué están votando sus compañeros antes del reveal.
-- **Mitigación:** Mientras `state == VOTING`, la API o WebSocket enviará exclusivamente el estado de interacción (`has_voted: true`). El valor exacto del voto NO se leerá de la DB ni se inyectará en el payload hasta que el estado cambie a `REVEALED`.
+Django valida quién puede administrar la sala. Las acciones de facilitación requieren
+comprobar la propiedad de la sala en el servidor, incluso si la interfaz oculta el botón.
 
-## 3. Identidad de Invitados
-- **Riesgo:** Manipulación del ID del invitado vía JavaScript para suplantar a otro votante.
-- **Mitigación:** La identidad del invitado persistirá en el servidor (a través de la sesión de Django firmada en cookie). El frontend no definirá su propio `participant_id`.
+## 2. Privacidad de los votos
+
+Mientras `voting_status` sea `voting`, los eventos de participación comunican quién votó
+sin incluir el valor. El estado inicial permite recuperar el voto propio mediante
+`your_vote`. Los valores ajenos se muestran una vez revelada la ronda.
+
+## 3. Identidad de invitados
+
+La sesión de Django asocia un token de invitado a cada sala. El servidor identifica
+al participante a partir de esa sesión. No publiques cookies, identificadores de sala
+ni datos reales de participantes en informes de errores o capturas.
 
 ## 4. Seguridad de WebSockets
 - **Riesgo:** Inyección de mensajes, spam de reconexiones o escucha de salas ajenas.
@@ -20,50 +26,33 @@ Dado el enfoque colaborativo de la herramienta, se han identificado las siguient
   - Validación cruzada entre la conexión WebSocket y la sesión HTTP (`AuthMiddlewareStack`).
   - Validación del origen de la conexión (`AllowedHostsOriginValidator`).
   - Verificación estricta de pertenencia (un participante solo se suscribe al grupo Channel de su propia sala).
-  - Rate Limiting básico contra payloads abusivos si es necesario.
+  - Límites de frecuencia en el consumidor.
 
 La aplicación ASGI aplica `AllowedHostsOriginValidator`. Los clientes con un origen no incluido en
 `DJANGO_ALLOWED_HOSTS` son rechazados antes de establecer la conexión.
 
 ## 5. Prevención de Enumeración
 - **Riesgo:** Un atacante intenta barrer identificadores enteros secuenciales (`/p/1`, `/p/2`) para encontrar salas privadas.
-- **Mitigación:** Las salas utilizarán un `public_id` seguro, largo e impredecible (ej. NanoID o UUID simplificado) para la URL.
+- **Mitigación:** El enlace usa un identificador generado por [generate_public_id](../rooms/utils.py). Trata el enlace como una invitación privada.
 
-## 6. Integridad y Entrada de Usuarios
-- **Riesgo:** Cross-Site Scripting (XSS) a través de los nombres de los invitados o descripciones de historias.
-- **Mitigación:** 
-  - Django previene nativamente XSS en sus templates escapando el contenido.
-  - Se aplicarán validaciones de longitud máxima y saneamiento básico de texto libre.
+## 6. Entrada de usuarios
 
-Los eventos WebSocket se insertan en el DOM mediante nodos y `textContent`, nunca interpolando
-HTML con datos de participantes o issues. Esto dejó de ser una promesa y pasó a ser cierto en la
-revisión de seguridad: quedaba un `innerHTML` en `createParticipantCard` que metía el nombre del
-invitado en un atributo con una única defensa, borrar comillas dobles. No llegó a ser explotable
-—dentro de un valor entrecomillado `<` y `>` son inertes, y se verificó en navegador con cuatro
-payloads: cero ejecuciones— pero era una lista negra en un sink de HTML, y ahora se construye
-nodo a nodo con `setAttribute`.
+Django escapa los valores de las plantillas. En las actualizaciones de la sala se
+construyen nodos y se asigna el texto con `textContent`. Tratar los nombres, las
+descripciones de historias y los mensajes recibidos como datos.
 
-## 7. Content-Security-Policy
+## 7. Content Security Policy
 
-- **Riesgo:** La sala ejecuta cerca de mil líneas de JavaScript en línea. Cualquier inyección de
-  HTML que llegue al DOM se convierte en ejecución de código.
-- **Mitigación:** `config/middleware.py` emite una CSP con nonce por petición. `script-src` sólo
-  admite el propio origen y el nonce de esa respuesta, así que un script inyectado no corre
-  aunque consiga entrar en el documento. `style-src` sí admite `'unsafe-inline'`: la mesa coloca
-  los asientos con atributos `style`, que no se pueden firmar. La protección que importa está en
-  `script-src`.
-- `DJANGO_CSP_REPORT_ONLY=true` cambia a modo informe para estrenar cambios sin bloquear.
+[El middleware](../config/middleware.py) genera un nonce por petición. La directiva
+`script-src` admite el origen de la aplicación y el nonce de la respuesta. La sala
+posiciona asientos mediante atributos de estilo. Las fuentes se sirven localmente.
+`DJANGO_CSP_REPORT_ONLY=true` permite evaluar cambios en modo de informe.
 
-## 8. Agotamiento de recursos
+## 8. Límites de recursos
 
-- **Riesgo:** Las acciones decorativas tenían freno —lanzar espera 2,5 s, moverse 110 ms— y las
-  que escriben en la base no tenían ninguno. Medido: 300 `vote.cast` seguidos, cero errores,
-  reparto completo a toda la mesa. Con salas sin tope, el coste crece con el cuadrado del número
-  de participantes.
-- **Mitigación:** ventana deslizante por conexión en el consumer para toda acción que escriba
-  (`WRITE_MAX_IN_WINDOW` en `WRITE_WINDOW_SECONDS`), y `MAX_PARTICIPANTS` por sala. El cliente
-  deshace su selección optimista cuando el servidor rechaza, para que la pantalla no diga algo
-  distinto de la mesa.
+El consumidor limita la frecuencia de escritura por conexión mediante
+`WRITE_MAX_IN_WINDOW` y `WRITE_WINDOW_SECONDS`. La capacidad de cada sala se limita con
+`MAX_PARTICIPANTS`. Ante un voto rechazado, la interfaz recupera la selección confirmada.
 
 ## 9. Vigencia de la sesión en sockets abiertos
 
@@ -74,14 +63,16 @@ nodo a nodo con `setAttribute`.
   facilitador y delega en `django.contrib.auth.get_user`, que además comprueba el hash de sesión,
   así que un cambio de contraseña también corta el socket abierto.
 
-## 10. Fuerza bruta sobre el acceso
+## 10. Acceso y registro
 
-- **Riesgo:** Ni el login ni el registro tenían freno.
-- **Mitigación:** `accounts/throttling.py` cuenta intentos fallidos **por nombre de usuario**, no
-  por IP. La aplicación corre detrás de un proxy, así que contar por IP obliga a confiar en una
-  cabecera que cualquiera puede escribir, o a meter a toda la empresa en el mismo cubo. El coste
-  conocido es que se puede bloquear una cuenta ajena a propósito: por eso la ventana es corta, no
-  se renueva con cada intento, y entrar bien borra el contador.
+[El formulario de acceso](../accounts/forms.py) aplica el [contador de intentos](../accounts/throttling.py)
+por nombre de usuario. Un acceso válido limpia el contador. Un tercero podría agotar
+temporalmente los intentos de otra persona. El registro utiliza los validadores de Django
+y no comparte este contador.
+
+Los dos formularios usan POST y CSRF. La casilla para mostrar contraseñas solo cambia la
+visibilidad local. Al volver a la página, los campos deben permanecer enmascarados. Los
+errores de autenticación no incluyen la contraseña ni confirman si existe el usuario.
 
 ## 11. Suplantación del facilitador
 
@@ -93,10 +84,7 @@ nodo a nodo con `setAttribute`.
 
 ## 12. Configuración de producción
 
-- `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS` son obligatorios con `DJANGO_DEBUG=False`; no hay
-  valores de respaldo inseguros.
-- `DATABASE_URL` admite URLs `postgres://`/`postgresql://` y configura PostgreSQL; sin ella se usa
-  SQLite sólo para desarrollo local.
+- Define `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS` al usar `DJANGO_DEBUG=False`.
+- Define `DATABASE_URL` con `postgres://` o `postgresql://` en producción. Sin esta variable, la configuración recurre a SQLite.
 - `DJANGO_CSRF_TRUSTED_ORIGINS` debe contener los orígenes HTTPS públicos separados por comas.
-- HSTS, cookies seguras, redirección HTTPS y el backend SMTP se activan en producción. Docker no
-  incorpora secretos: deben entregarse como variables de entorno en tiempo de ejecución.
+- Revisa HSTS, cookies seguras, redirección HTTPS y correo antes de desplegar. Entrega los secretos al contenedor en tiempo de ejecución.

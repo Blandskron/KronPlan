@@ -29,7 +29,7 @@ La [página de demostración](https://blandskron.github.io/KronPlan/) utiliza ca
 | --- | --- | --- |
 | ![Formulario móvil en claro](docs/screenshots/current/crear-light-390.png) | ![Votación móvil en oscuro](docs/screenshots/current/votacion-dark-390.png) | ![Resultados móviles en claro](docs/screenshots/current/resultados-light-390.png) |
 
-[Ver las siete pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/). Las capturas proceden de una instancia local con datos de ejemplo y cuatro sesiones conectadas por WebSocket.
+[Acceso](docs/screenshots/current/acceso-dark-1440.png) · [Registro](docs/screenshots/current/registro-light-390.png) · [Ver las ocho pantallas en claro y oscuro, móvil y escritorio](docs/screenshots/current/). Las capturas usan datos de ejemplo. La mesa muestra cuatro sesiones conectadas por WebSocket. En acceso y registro puedes mostrar las contraseñas mientras escribes o usar el gestor de contraseñas del navegador.
 
 ## Instalar KronPlan
 
@@ -81,7 +81,7 @@ $env:DJANGO_ALLOW_ASYNC_UNSAFE = "true"
 try { python -m pytest -m e2e } finally { Remove-Item Env:DJANGO_ALLOW_ASYNC_UNSAFE }
 ```
 
-[Arquitectura](docs/ARCHITECTURE.md) · [Desarrollo](docs/DEVELOPER_GUIDE.md) · [Pruebas](docs/TESTING.md) · [Integración continua](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml)
+[Arquitectura](docs/ARCHITECTURE.md) · [Producto](docs/PRODUCT.md) · [Marca y diseño](docs/KDS.md) · [Decisiones](docs/DECISIONS.md) · [Pruebas](docs/TESTING.md) · [Integración continua](https://github.com/Blandskron/KronPlan/actions/workflows/ci.yml)
 
 ## Contribuciones y licencia
 

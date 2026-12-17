@@ -1,16 +1,13 @@
-# Contrato visual de KronPlan · KP-01
+# Identidad y sistema de diseño de KronPlan
 
-## Diagnóstico al 15 de diciembre de 2026
-
-[KronPlan 1.0.1](https://github.com/Blandskron/KronPlan/tree/6b184033e397ec1255e3a439d7aa0a238396089a) partía de main limpia, única rama remota, sin tags ni PR abiertas. [CI](https://github.com/Blandskron/KronPlan/actions/runs/45691215314) y [Pages](https://github.com/Blandskron/KronPlan/actions/runs/45691214919) verdes en ese SHA. Pages acredita el showcase. El SHA del servidor Django en producción queda sin verificar.
-
-Las guías locales describen el estado previo. style.css traduce primitivas violetas a roles de producto. base.html depende de Google Fonts y resuelve el tema antes de pintar. index.html mantiene su propia inicialización. Conservar la navegación móvil, los SVG compatibles y la geometría de la mesa. Evitar que la cascada sin capas oculte reglas de la capa kron.
-
-Referencia reproducible de vistas principales con el servidor de pruebas Django y Chromium, usuarios ficticios y tres invitados en mesa. Landing, login, registro, dashboard, creación, ingreso y mesa a 1440×900 y 390×844 en claro y oscuro. Red HTTPS externa bloqueada, fuentes de respaldo. WSGI permite revisar composición. La sincronización real requiere una prueba ASGI aparte.
+KronPlan by Blandskron usa el ámbar oficial de KronDesignSystem, Inter y JetBrains Mono
+locales. La aplicación y GitHub Pages comparten la [hoja de producto](../static/css/style.css).
+Usar la [matriz de colores](#matriz-oficial) y las [reglas de marca](#kronplan-by-blandskron)
+al preparar componentes o material público.
 
 ## Fuente y distribución
 
-[KDS 980c122](https://github.com/Blandskron/KronDesignSystem/tree/980c1229320e7b8849ce16c708780378ea0d41a2a8c8d6943dd19b6e5f70b168), [catálogo](https://blandskron.github.io/KronDesignSystem/) y [npm](https://www.npmjs.com/package/@blandskron/design-system/v/0.1.0-alpha.1). El registro de marcas contiene KronPlan #D97706. Repositorio y latest declaran 0.1.0-alpha.1. El tarball exporta `.` a `./dist/tokens.js` y `./*` a `./dist/*`. Coinciden por SHA-256 los dos CSS y dos WOFF2 seleccionados con el dist local de ese checkout. Sin garantía de igualdad del resto ni de compilación limpia.
+[KDS 980c122](https://github.com/Blandskron/KronDesignSystem/tree/980c1229320e7b8849ce16c708780378ea0d41a2a8c8d6943dd19b6e5f70b168), [catálogo](https://blandskron.github.io/KronDesignSystem/) y [npm](https://www.npmjs.com/package/@blandskron/design-system/v/0.1.0-alpha.1). El registro de marcas contiene KronPlan #D97706. La versión fijada es 0.1.0-alpha.1. El tarball exporta `.` a `./dist/tokens.js` y `./*` a `./dist/*`. Coinciden por SHA-256 los dos CSS y dos WOFF2 seleccionados con el dist local de ese checkout. Sin garantía de igualdad del resto ni de compilación limpia.
 
 ## Distribución reproducible en Django
 
@@ -59,8 +56,8 @@ La plantilla base carga Inter local mediante preload y enlaza la hoja KDS antes
 de style.css. La política CSP restringe las fuentes al origen de Django. El script
 con nonce resuelve la preferencia antes de las hojas, sincroniza el color del navegador
 con --kron-bg y solo sigue el sistema cuando se elige system. Sin almacenamiento
-se conserva la elección durante la página actual. La vista 500 autónoma y Pages
-se migran por separado.
+se conserva la elección durante la página actual. Pages usa las mismas fuentes y tokens con rutas relativas.
+La página 500 es autónoma y no depende de la plantilla base.
 
 ## Matriz oficial
 
@@ -95,7 +92,7 @@ Core procede de dist/core.css (themes.json y roles de componente). Marca procede
 | Serie de resultados A | `--kron-series-a` | #115e59 | #5eead4 | Core |
 | Serie de resultados B | `--kron-series-b` | #6b21a8 | #c4b5fd | Core |
 
-## Aplicación propuesta
+## Aplicación de los tokens
 
 - En html usar `class="kron" data-brand="kronplan"`. Antes del CSS leer kronplan-theme con respaldo planning-pocket-theme, validar light, dark o system, mantener dark por defecto ante ausencia o fallo. Resolver system con matchMedia, escuchar cambios solo en ese modo y guardar la preferencia original. Aplicar data-theme light o dark, color-scheme y metadatos coherentes incluso en Pages.
 - Inter 450/650, cuerpo 1rem, ayuda .875rem, título 2rem e interlínea 1.5. JetBrains Mono para cifras y códigos. Espacios 4/8/12/16/24/32 px, radio 8 px, borde 1 px, sin sombra. Controles de 44 px e iconos de 20 px. Reusar Lucide local compatible con nombre accesible en el botón. Transición 160 ms ease-out y alternativa sin movimiento.
@@ -107,8 +104,16 @@ Core procede de dist/core.css (themes.json y roles de componente). Marca procede
 La identidad de Django vive en `static/brand/kp31/`. Usar `logo-light.png` sobre fondo claro y
 `logo-dark.png` sobre oscuro. Ambos conservan la firma horizontal de Blandskron y el isotipo
 de dos cartas de `mark.svg`. El favicon simplifica la carta para tamaños pequeños. La K en
-#0d0d0d sobre el ámbar #D97706 tiene contraste superior a 6:1. Conservar las proporciones
-y el fondo transparente. Los SVG de la carpeta superior siguen disponibles para Pages y reversión.
+`#0d0d0d` sobre el ámbar `#D97706` tiene contraste de 6,1 a 1. Conservar las proporciones
+y el fondo transparente. Los SVG de la carpeta superior se conservan para reversión.
+
+El mensaje público es «Voten en privado. Revelen juntos.». Usar lenguaje directo y
+respetuoso. Los avisos explican qué ocurrió y cómo continuar. La interfaz distingue la
+persona que facilita del resto del equipo. Las mascotas son opcionales y nunca revelan votos.
+
+Dejar alrededor del isotipo al menos un cuarto de su ancho. Usarlo desde 24 × 24 px.
+Para 16 × 16 px usar el favicon simplificado. Evitar distorsiones, recoloraciones y efectos
+sobre la firma. No recortar ni reconstruir el logotipo de Blandskron.
 
 Para regenerar los PNG desde `scripts/brand.html` con las fuentes locales, los dos originales
 de Blandskron y Chromium de las pruebas, ejecutar `python scripts/render_brand.py`. Revisar
@@ -124,3 +129,45 @@ Usar los parciales de `templates/partials/` con `only` para aislar el contexto.
 - `_fields.html` recibe `form`. Para campos de texto individuales usar `_field.html` con `field`. Conservar los identificadores de Django para etiquetas, ayuda y errores. La ayuda admite HTML de confianza definido por el proyecto.
 - `_notice.html` muestra errores con `error` y `message`, o una acción de inicio con `empty`, `title`, `message`, `url` y `action`. Sin argumentos monta la única región de avisos de la mesa para `showToast`.
 - `_dialog.html` recibe `id`, `title`, `description` y `action`. Abrir con `showModal()`, dar foco a Cancelar y devolverlo al disparador al cerrar. Escape nunca confirma. Insertar nombres dinámicos con `textContent`. El servidor sigue validando permisos.
+
+## Variables de producto
+
+La acción primaria usa el par neutro de botón. Los enlaces usan el acento de texto,
+el foco usa el anillo de KDS y las selecciones usan el fondo específico de marca.
+Reservar `--kron-brand-base` para decoración. Verificar texto y controles sobre
+cada fondo real, incluidas superficies translúcidas y estados de error.
+
+Las caras de cartas sin seleccionar usan blanco y negro de KDS. El paño y el
+panel de acceso mantienen la pareja fija de fondo oscuro y texto claro
+(`--felt`, `--felt-deep`, `--felt-text`). Cambiar ambos lados juntos.
+
+### Tipografía
+
+| Rol | Familia | Pesos | Uso |
+| --- | --- | --- | --- |
+| `--font-display` | `Inter` | `600`, `700`, `800` | Encabezados `h1`–`h3`, marca, valores grandes de resultados (`letter-spacing: -0.03em`). |
+| `--font-sans` | `Inter` | `400`, `500`, `600`, `700` | Navegación, formularios, descripciones, badges y controles. |
+| `--font-mono` | `JetBrains Mono` | `500`, `600`, `700` | Cartas de Fibonacci, códigos de sala (`#public_id`), cifras estadísticas (`tabular-nums`). |
+
+---
+
+### Espaciado, Radios, Elevación y Movimiento
+
+- Usar la escala oficial de `--kron-space-1` a `--kron-space-8` (4, 8, 12, 16, 24 y 32 px).
+- **Radios de producto**
+  - `--radius-sm: 8px` (badges internos, botones compactos, cartas pequeñas)
+  - `--radius-md: 12px` (inputs, cartas de baraja, ítems de lista)
+  - `--radius-lg: 16px` (tarjetas de sala, paneles de resultado, mesa)
+  - `--radius-xl: 24px` (contenedores principales, auth card, bottom-sheet móvil)
+  - `--radius-pill: 999px` (botones de acción, switches, status pills)
+- La barra superior usa `--chrome` sobre el fondo del tema. Las tarjetas comparten
+  `--kron-shadow` y los controles usan el foco de KDS.
+- Movimiento breve con `--kron-motion` y `--kron-ease`. Respetar `prefers-reduced-motion`.
+
+---
+
+### Iconografía y Sprites Vectoriales
+
+- **Iconografía UI (estilo Lucide SVG):** centralizada en [`templates/partials/_icons.html`](../templates/partials/_icons.html) (`viewBox="0 0 24 24"`, trazo `1.8`, esquinas redondeadas `round`, heredando `currentColor`).
+- **Sprites de mesa:** [`templates/rooms/_table_sprite.html`](../templates/rooms/_table_sprite.html) unifica mascotas, caras, objetos lanzables y puntos de recreo usando tinta obsidiana `#0D1020` y acentos de KronPlan.
+- **Clases reutilizables del sistema:** `.kp-icon`, `.kp-badge`, `.kp-glass`, `.kp-bento` declaradas en [`static/css/style.css`](../static/css/style.css).
