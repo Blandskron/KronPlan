@@ -1,6 +1,6 @@
 [project]
 name = "kronplan"
-version = "1.0.1"
+version = "1.1.0"
 description = "KronPlan — Agile Planning & Estimation (Open Source · By BLANDSKRON)"
 readme = "README.md"
 requires-python = ">=3.12"

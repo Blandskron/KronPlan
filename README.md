@@ -59,7 +59,7 @@ La narración usa una voz sintética. Los [subtítulos](docs/media/kronplan-walk
 
 ## Instalar KronPlan
 
-KronPlan requiere **Python 3.12 o posterior**. La versión declarada es **1.0.1** en [pyproject.toml](pyproject.toml). Los cambios aún sin publicar se documentan en el [changelog](CHANGELOG.md).
+KronPlan requiere **Python 3.12 o posterior**. La versión declarada es **1.1.0** en [pyproject.toml](pyproject.toml). Consulta las [notas de cambios](CHANGELOG.md) y las [versiones publicadas](https://github.com/Blandskron/KronPlan/releases).
 
 ### Desarrollo local con SQLite
 
