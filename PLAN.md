@@ -11,16 +11,10 @@ Exigir en cada PR controles de AGENTS.md, revisión humana y diff. En documentac
 | 11 | chore/kp-11-protecciones | — | Validar [reglas propuestas](docs/engineering/PROTECTIONS.md), resolver revisión independiente y solicitar autorización aparte | Verificar por API PR, CI, revisión B, CODEOWNERS sensible, conversaciones, tags, sin force ni borrado permanente, merge compatible | Bloqueo, restaurar reglas aprobadas |
 | 15 | test/kp-15-adopcion | 11 | Repetir la [auditoría A01–A05](docs/engineering/ADOPTION.md) tras activar KP-11 | Demostrar bloqueo efectivo sin revisión vigente o con CI fallida y verificar todos los escenarios en un entorno autorizado, con evidencia en PR | Integración sin controles, detener promoción y conservar ramas |
 
-## Fase 4 · Pantallas
-
-| KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
-|---|---|---|---|---|---|
-| 54 | docs/kp-54-video | — | Actualizar el vídeo y sus capítulos antes de volver a enlazarlos | Verificar que la interfaz grabada coincide con la versión vigente | Evidencia antigua, retirar enlace |
-
 ## Fase 5 · QA y promoción
 
 | KP | Rama | Dep. | Objetivo y alcance | Aceptación | Riesgo y reversión |
 |---|---|---|---|---|---|
-| 55 | test/kp-55-integral | 15,54 | rooms/tests, Playwright y docs/TESTING | ASGI multisesión desde creación hasta reconexión, reveal y reset, sin votos ajenos en DOM ni frames previos, contraste y Lighthouse público ≥95 rendimiento y 100 accesibilidad, prácticas y SEO | Regresión, revertir unidad causante |
+| 55 | test/kp-55-integral | 15 | rooms/tests, Playwright y docs/TESTING | ASGI multisesión desde creación hasta reconexión, reveal y reset, sin votos ajenos en DOM ni frames previos, contraste y Lighthouse público ≥95 rendimiento y 100 accesibilidad, prácticas y SEO | Regresión, revertir unidad causante |
 | 56 | chore/kp-56-candidato | 55 | CHANGELOG, pyproject y guías | CI verde, hashes, humo y recuperación probada, aprobación humana | Inconsistencia, retirar candidato |
 | 57 | develop | 56 | PR develop → main | Revisar SHA, merge commit autorizado, CI de main, sincronización sin publicar release y que develop sigue existiendo tras la promoción | Fallo, parar promoción y revertir vía PR |
