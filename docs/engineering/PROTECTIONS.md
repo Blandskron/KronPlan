@@ -11,12 +11,14 @@ inmediatamente. Guardarlos en el repositorio no aplica reglas.
   borrado automático apagado. Solo el propietario tiene escritura. CI verificado en
   [KP-10](https://github.com/Blandskron/KronPlan/pull/28) con GitHub Actions (15368).
   [CI de develop](https://github.com/Blandskron/KronPlan/actions/runs/49701839507) verde tras integrar KP-10. Comprobar también main y las PR abiertas.
-- Conservar el límite de solo revisión solicitado para @blandskron-AI. La API devuelve
-  read. Puede emitir una revisión, pero su aprobación no satisface la regla nativa.
-  No concederle escritura ni incluirlo en CODEOWNERS. El tipo User tampoco demuestra
-  revisión humana independiente. Una aprobación automatizada nunca la sustituye.
-- Mantener bloqueada la activación hasta disponer de revisión humana válida. Para el
-  perfil B se necesita un responsable independiente con escritura autorizado por separado.
+- El 17-12-2026 el propietario declaró que @blandskron-AI lo usa otra persona que revisa
+  los cambios por sí misma, y autorizó invitarla con escritura para que su aprobación
+  cuente en G4. Antes tenía solo lectura. Comprobar que aceptó la invitación con
+  `gh api repos/Blandskron/KronPlan/collaborators/blandskron-AI/permission`. El tipo User
+  no demuestra por sí solo revisión humana: si la cuenta pasa a operarla una IA o el
+  propietario, retirarle la escritura. Una aprobación automatizada nunca la sustituye.
+- Mantener bloqueada la activación hasta comprobar una aprobación válida de ese revisor.
+  Para el perfil B se necesita un responsable independiente con escritura.
   Si se exige mantener a todos los revisores en solo lectura, evaluar por decisión aparte
   un check externo de revisión humana del SHA vigente, sin atribuirle validez de CODEOWNER.
   Véanse [revisiones obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
