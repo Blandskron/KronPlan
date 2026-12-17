@@ -1,0 +1,3 @@
+{% if form.non_field_errors %}{% include "partials/_notice.html" with error=True message=form.non_field_errors only %}{% endif %}
+{% for field in form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}{% include "partials/_field.html" with field=field only %}{% endfor %}

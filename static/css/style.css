@@ -182,7 +182,7 @@ h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
 
 /* Common components. Sin botones rectangulares: la acción es una
    píldora de acento y el resto son píldoras de contorno sobre la superficie. */
-.button, button.button {
+.button {
   min-height: 48px; padding: 0.78rem 1.4rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
   border: 1px solid transparent; border-radius: var(--radius-pill); box-shadow: none; cursor: pointer;
   font-size: 0.88rem; font-weight: 750; line-height: 1.1; text-decoration: none;
@@ -192,10 +192,20 @@ h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
 .button-primary:hover { color: var(--primary-contrast); background: var(--primary-hover); }
 .button-secondary { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
 .button-secondary:hover { border-color: var(--accent); background: var(--surface-hover); }
-.button-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: var(--surface); }
+.button-danger { color: var(--danger); border-color: var(--danger); background: var(--surface); }
 .button-danger:hover { background: var(--danger-soft); }
 .button-block { width: 100%; }
-.is-loading { cursor: progress; opacity: 0.72; }
+.button:disabled { cursor: not-allowed; color: var(--muted); background: var(--surface-inset); border-color: var(--border); box-shadow: none; }
+.button[aria-busy="true"] { cursor: progress; }
+.confirm-dialog {
+  width: min(28rem, 92vw); padding: clamp(1.25rem, 4vw, 2rem); margin: auto;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); box-shadow: var(--kron-shadow); overflow-wrap: anywhere;
+}
+.confirm-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.confirm-dialog h2 { margin: 0; font-size: 1.35rem; }
+.confirm-dialog p { color: var(--text-soft); margin: 1rem 0 1.5rem; }
+.confirm-dialog .decision-actions { flex-wrap: wrap; flex-direction: row; }
 /* El marco de sección: versalitas muy espaciadas. */
 .eyebrow { display: block; margin-bottom: 0.7rem; color: var(--accent); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 /* El panel de marca es oscuro en los dos temas, así que su rótulo usa un
@@ -205,8 +215,10 @@ h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
 .back-link:hover { color: var(--text); }
 
 /* Forms */
-.stack-form { display: grid; gap: 0.9rem; margin-top: 1.7rem; }
-.stack-form p { margin: 0; }
+.stack-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin-top: 1.7rem; }
+.form-field { min-width: 0; overflow-wrap: anywhere; }
+.form-field [aria-invalid="true"] { border-color: var(--danger); }
+.form-field .errorlist { margin-top: 0.45rem; }
 label { display: block; margin-bottom: 0.4rem; color: var(--text-soft); font-size: 0.8rem; font-weight: 700; }
 input, textarea, select {
   width: 100%; min-height: 50px; margin: 0; padding: 0.78rem 1rem;
@@ -616,7 +628,7 @@ button.seat-avatar:hover:not(:disabled)::after, button.seat-avatar:focus-visible
 #toast.show { opacity: 1; transform: translateY(0); }
 
 @media (hover: hover) and (pointer: fine) {
-  .button:hover, .room-button:hover { transform: translateY(-1px); }
+  .button:hover:where(:not(:disabled)), .room-button:hover { transform: translateY(-1px); }
   .poker-card:hover:not(:disabled) { --card-lift: -14px; z-index: 2; border-color: var(--accent); box-shadow: var(--kron-shadow); }
   .poker-card.selected:hover { --card-lift: -24px; }
 }

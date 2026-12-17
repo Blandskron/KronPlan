@@ -1,0 +1,8 @@
+<dialog class="confirm-dialog" id="{{ id }}" aria-labelledby="{{ id }}-title" aria-describedby="{{ id }}-description">
+    <h2 id="{{ id }}-title">{{ title }}</h2>
+    <p id="{{ id }}-description">{{ description }}</p>
+    <div class="decision-actions">
+        {% include "partials/_button.html" with type="button" variant="secondary" label="Cancelar" cancel=True only %}
+        {% include "partials/_button.html" with type="button" variant="danger" label=action only %}
+    </div>
+</dialog>

@@ -201,7 +201,8 @@
         </section>
     </div>
 </section>
-<div id="toast" role="status" aria-live="polite"></div>
+{% include "partials/_notice.html" only %}
+{% include "partials/_dialog.html" with id="remove-player" title="Expulsar participante" description="Saldrá de la mesa y este enlace dejará de funcionar para esa persona." action="Expulsar" only %}
 
 <script nonce="{{ csp_nonce }}">
 const publicId = "{{ room.public_id }}";
@@ -248,12 +249,14 @@ let deckExpanded = {{ deck_expanded|yesno:"true,false" }};
 /* Una vez expulsado no se vuelve a marcar: corta el bucle de reconexión. */
 let wasRemoved = false;
 
+let toastTimeout;
 function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     toast.textContent = message;
     toast.classList.toggle('is-error', isError);
     toast.classList.add('show');
-    window.setTimeout(() => toast.classList.remove('show'), 3000);
+    clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
 function seatList() {
@@ -1221,13 +1224,19 @@ function activateIssue(issueId) { send('issue.activate', {issue_id: issueId}); }
 function remindParticipant(participantId) { send('participant.remind', {participant_id: participantId}); }
 /* Expulsar no se deshace desde aquí, así que se pregunta. El servidor vuelve a
    comprobar quién lo pidió: esta confirmación evita el resbalón, no el abuso. */
-function removeParticipant(participantId, displayName) {
-    const ok = window.confirm(
-        '¿Expulsar a ' + displayName + ' de la sala?\n\n' +
-        'Saldrá de la mesa y este enlace dejará de funcionar para esa persona.'
-    );
-    if (ok) send('participant.remove', {participant_id: participantId});
+const removeDialog = document.getElementById('remove-player');
+function removeParticipant(trigger) {
+    const participantId = Number(trigger.dataset.remove);
+    removeDialog.querySelector('h2').textContent = '¿Expulsar a ' + trigger.dataset.name + ' de la sala?';
+    removeDialog.onclose = () => {
+        trigger.focus();
+        if (removeDialog.returnValue === 'confirm') send('participant.remove', {participant_id: participantId});
+    };
+    removeDialog.returnValue = '';
+    removeDialog.showModal();
 }
+removeDialog.querySelector('[data-cancel]').onclick = () => removeDialog.close();
+removeDialog.querySelector('.button-danger').onclick = () => removeDialog.close('confirm');
 function finishIssue() {
     const input = document.getElementById('final-result-input');
     if (input.value) { send('issue.finish', {final_result: input.value}); input.value = ''; }
@@ -1240,7 +1249,7 @@ document.getElementById('participants-list').addEventListener('click', event => 
     const remind = event.target.closest('.seat-reminder[data-remind]');
     if (remind) { remindParticipant(Number(remind.dataset.remind)); return; }
     const remove = event.target.closest('.seat-remove[data-remove]');
-    if (remove) removeParticipant(Number(remove.dataset.remove), remove.dataset.name || '');
+    if (remove) removeParticipant(remove);
 });
 
 /* Delegado también aquí: la lista de historias se redibuja, y las cartas se vuelven a

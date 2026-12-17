@@ -102,3 +102,12 @@ Core procede de dist/core.css (themes.json y roles de componente). Marca procede
 - Una acción primaria neutra por contexto, secundaria con borde, terciaria como enlace. Etiqueta persistente, ayuda y error asociado al campo. Carga con aria-busy y bloqueo de doble envío, vacío con siguiente acción, éxito anunciado y error con recuperación. Usar disabled nativo y mantener legible el motivo.
 - Mesa neutra con asientos en anillo, nombre, rol y estado textual. Conservar pares fijos cara/tinta, paño/texto y panel de acceso/texto hasta sustituir cada pareja completa. Carta elegida con fondo selected, marca visible y aria-pressed. Antes del reveal solo indicar participación ajena. Tras revelar mostrar valores, distribución etiquetada y consenso según Django. Respetar zonas seguras y desplazamiento horizontal de la baraja.
 - Inventario actual en static/brand con logotipos y monocromos claro/oscuro, isotipo, favicon y tarjeta social. Probar monocromo oscuro sobre claro e inverso sobre oscuro. Mantener originales hasta aprobación visual. Variantes ámbar, metadatos y arte social renovado son propuestas pendientes de aprobación.
+
+## Controles compartidos de Django
+
+Usar los parciales de `templates/partials/` con `only` para aislar el contexto.
+
+- `_button.html` recibe `label`, `variant` (primary, secondary o danger), `type`, `block_width` y `disabled`. Reservar el envío automático para formularios de navegación con un botón sin nombre. Durante la petición se bloquea y muestra «Enviando…». Al volver desde la caché del navegador se recupera el texto.
+- `_fields.html` recibe `form`. Para campos de texto individuales usar `_field.html` con `field`. Conservar los identificadores de Django para etiquetas, ayuda y errores. La ayuda admite HTML de confianza definido por el proyecto.
+- `_notice.html` muestra errores con `error` y `message`, o una acción de inicio con `empty`, `title`, `message`, `url` y `action`. Sin argumentos monta la única región de avisos de la mesa para `showToast`.
+- `_dialog.html` recibe `id`, `title`, `description` y `action`. Abrir con `showModal()`, dar foco a Cancelar y devolverlo al disparador al cerrar. Escape nunca confirma. Insertar nombres dinámicos con `textContent`. El servidor sigue validando permisos.

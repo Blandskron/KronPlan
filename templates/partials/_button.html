@@ -1,0 +1,1 @@
+<button type="{{ type|default:'submit' }}" class="button button-{{ variant|default:'primary' }}{% if block_width %} button-block{% endif %}"{% if disabled %} disabled{% endif %}{% if cancel %} autofocus data-cancel{% endif %}>{{ label }}</button>

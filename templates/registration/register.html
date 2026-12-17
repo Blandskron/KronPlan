@@ -17,8 +17,8 @@
         <p>Tu próxima sesión puede estar lista en menos de un minuto.</p>
         <form method="post" class="stack-form">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="button button-primary button-block">Crear cuenta</button>
+            {% include "partials/_fields.html" with form=form only %}
+            {% include "partials/_button.html" with label="Crear cuenta" variant="primary" block_width=True only %}
         </form>
         <p class="form-switch">¿Ya tienes una cuenta? <a href="{% url 'login' %}">Ingresa aquí</a></p>
     </div>
